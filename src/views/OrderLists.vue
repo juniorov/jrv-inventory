@@ -1,5 +1,5 @@
 <script setup>
-import { ref, onMounted, onUnmounted } from 'vue'
+import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { subscribeToCollection, createDocument, updateDocument, deleteDocument, timestampToDate } from '../utils/helpers'
@@ -20,6 +20,22 @@ const saving = ref(false)
 const loading = ref(true)
 
 const form = ref({ date: new Date().toISOString().split('T')[0], notes: '' })
+
+const pageSize = 5
+const currentPage = ref(1)
+const totalPages = computed(() => Math.max(1, Math.ceil(lists.value.length / pageSize)))
+const paginatedLists = computed(() => {
+  const start = (currentPage.value - 1) * pageSize
+  return lists.value.slice(start, start + pageSize)
+})
+
+watch(totalPages, (pages) => {
+  if (currentPage.value > pages) currentPage.value = pages
+})
+
+function goToPage(page) {
+  currentPage.value = Math.min(Math.max(page, 1), totalPages.value)
+}
 
 let unsubLists, unsubOrders
 
@@ -128,32 +144,32 @@ async function toggleArchive(list) {
 
     <div v-else class="space-y-3">
       <div
-        v-for="list in lists"
+        v-for="list in paginatedLists"
         :key="list.id"
         :class="[
-          'flex items-center justify-between rounded-2xl border bg-white p-4 shadow-sm',
+          'flex flex-col gap-3 rounded-2xl border bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between',
           list.archived ? 'opacity-60' : ''
         ]"
       >
         <div class="min-w-0 flex-1">
-          <div class="flex items-center gap-2">
+          <div class="flex flex-wrap items-center gap-2">
             <h3 class="font-semibold text-gray-900">{{ list.date || 'Sin fecha' }}</h3>
             <span
               v-if="list.archived"
-              class="inline-block rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-600"
+              class="inline-block shrink-0 rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-600"
             >
               Archivada
             </span>
             <span
               v-if="listHasPending(list.id)"
-              class="inline-flex items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"
+              class="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"
             >
               <span class="h-1.5 w-1.5 rounded-full bg-red-500"></span>
               {{ pendingCount(list.id) }} pendiente{{ pendingCount(list.id) !== 1 ? 's' : '' }}
             </span>
             <span
               v-else
-              class="inline-block rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700"
+              class="inline-block shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700"
             >
               Pagado
             </span>
@@ -163,24 +179,42 @@ async function toggleArchive(list) {
             {{ list.createdAt ? timestampToDate(list.createdAt) : '' }}
           </p>
         </div>
-        <div class="flex items-center gap-2 ml-3">
-          <button @click="router.push(`/order-lists/${list.id}`)" class="rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium text-emerald-700 hover:bg-emerald-100">
+        <div class="flex items-center gap-2 sm:ml-3">
+          <button @click="router.push(`/order-lists/${list.id}`)" class="flex-1 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-emerald-700 hover:bg-emerald-100 sm:flex-none">
             Ver pedidos
           </button>
-          <button @click="openEdit(list)" class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
+          <button @click="openEdit(list)" class="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
             ✏️
           </button>
           <button
             @click="toggleArchive(list)"
             :title="list.archived ? 'Desarchivar' : 'Archivar'"
-            class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
+            class="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
           >
             {{ list.archived ? '📤' : '📦' }}
           </button>
-          <button @click="confirmDelete(list.id)" class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600">
+          <button @click="confirmDelete(list.id)" class="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600">
             🗑️
           </button>
         </div>
+      </div>
+
+      <div v-if="totalPages > 1" class="flex items-center justify-between pt-2">
+        <button
+          @click="goToPage(currentPage - 1)"
+          :disabled="currentPage === 1"
+          class="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent"
+        >
+          ← Anterior
+        </button>
+        <span class="text-sm text-gray-500">Página {{ currentPage }} de {{ totalPages }}</span>
+        <button
+          @click="goToPage(currentPage + 1)"
+          :disabled="currentPage === totalPages"
+          class="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent"
+        >
+          Siguiente →
+        </button>
       </div>
     </div>
 

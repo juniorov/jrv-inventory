@@ -1,5 +1,87 @@
 @import "tailwindcss";
 
+/*
+ * Repaletización con los tokens de design-system/pwa-theme.scss.
+ * Se sobrescriben los valores hex de las paletas Tailwind que ya usan los
+ * componentes (emerald, gray, red, amber, blue, green) para que las clases
+ * existentes (bg-emerald-600, text-gray-500, ...) rendericen la nueva marca
+ * sin tocar ningún .vue. 600 queda anclado al color base de pwa-theme,
+ * 700/800 a sus variantes hover/active cuando existen, y 50/100 cerca de
+ * su variante soft; el resto de shades se interpolan en el mismo hue.
+ */
+@theme {
+  --color-gray-50: #f8f9fb;
+  --color-gray-100: #eef0f4;
+  --color-gray-200: #dfe3ea;
+  --color-gray-300: #c3c9d4;
+  --color-gray-400: #9aa2b1;
+  --color-gray-500: #717a8c;
+  --color-gray-600: #525a6b;
+  --color-gray-700: #3b4151;
+  --color-gray-800: #262a35;
+  --color-gray-900: #15171e;
+
+  /* emerald -> --pwa-primary (índigo eléctrico) */
+  --color-emerald-50: #f6f7ff;
+  --color-emerald-100: #eceeff;
+  --color-emerald-200: #9ea5ff;
+  --color-emerald-300: #7780ff;
+  --color-emerald-400: #636eff;
+  --color-emerald-500: #5965ff;
+  --color-emerald-600: #4f5bff;
+  --color-emerald-700: #3f4aeb;
+  --color-emerald-800: #333dcc;
+  --color-emerald-900: #242b8f;
+
+  /* red -> --pwa-danger */
+  --color-red-50: #fef3f4;
+  --color-red-100: #fde7e8;
+  --color-red-200: #f1989b;
+  --color-red-300: #eb7074;
+  --color-red-400: #e85c61;
+  --color-red-500: #e75257;
+  --color-red-600: #e5484d;
+  --color-red-700: #b73a3e;
+  --color-red-800: #952f32;
+  --color-red-900: #732427;
+
+  /* amber -> --pwa-warning */
+  --color-amber-50: #fef8ee;
+  --color-amber-100: #fdf1dd;
+  --color-amber-200: #ebbf76;
+  --color-amber-300: #e2a642;
+  --color-amber-400: #de9928;
+  --color-amber-500: #dc931b;
+  --color-amber-600: #d98c0e;
+  --color-amber-700: #ae700b;
+  --color-amber-800: #8d5b09;
+  --color-amber-900: #6d4607;
+
+  /* blue -> --pwa-info */
+  --color-blue-50: #f3f8ff;
+  --color-blue-100: #e6f0fe;
+  --color-blue-200: #91b9fa;
+  --color-blue-300: #669ef8;
+  --color-blue-400: #5190f7;
+  --color-blue-500: #4689f7;
+  --color-blue-600: #3b82f6;
+  --color-blue-700: #2f68c5;
+  --color-blue-800: #2655a0;
+  --color-blue-900: #1e417b;
+
+  /* green -> --pwa-success */
+  --color-green-50: #f2fbf6;
+  --color-green-100: #e4f7ec;
+  --color-green-200: #80d0a7;
+  --color-green-300: #4ebc85;
+  --color-green-400: #35b274;
+  --color-green-500: #28ad6b;
+  --color-green-600: #1ba862;
+  --color-green-700: #16864e;
+  --color-green-800: #126d40;
+  --color-green-900: #0e5431;
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;

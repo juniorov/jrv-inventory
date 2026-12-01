@@ -41,7 +41,7 @@ function isActive(path) {
 </script>
 
 <template>
-  <div class="flex h-dvh flex-col">
+  <div class="flex h-dvh flex-col lg:flex-row">
     <!-- Mobile header -->
     <header class="flex items-center justify-between border-b bg-white px-4 py-3 lg:hidden">
       <button @click="sidebarOpen = !sidebarOpen" class="rounded-lg p-2 hover:bg-gray-100" aria-label="Menú">

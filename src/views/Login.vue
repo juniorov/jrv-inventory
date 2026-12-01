@@ -22,8 +22,7 @@ async function handleLogin() {
         <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100">
           <span class="text-3xl font-bold text-emerald-600">J</span>
         </div>
-        <h1 class="text-2xl font-bold text-gray-900">JRV Inventory</h1>
-        <p class="mt-1 text-sm text-gray-500">Control de inventario</p>
+        <h1 class="text-2xl font-bold text-gray-900">Control de Inventario</h1>
       </div>
 
       <button

@@ -19,7 +19,7 @@ const deletingId = ref(null)
 const saving = ref(false)
 const loading = ref(true)
 
-const form = ref({ date: new Date().toISOString().split('T')[0], notes: '' })
+const form = ref({ date: new Date().toISOString().split('T')[0], notes: '', goal: '' })
 
 const pageSize = 5
 const currentPage = ref(1)
@@ -70,8 +70,14 @@ function pendingCount(listId) {
   }).length
 }
 
+function totalUnits(listId) {
+  return orders.value
+    .filter(o => o.orderListId === listId)
+    .reduce((s, o) => s + (o.quantity || 0), 0)
+}
+
 function resetForm() {
-  form.value = { date: new Date().toISOString().split('T')[0], notes: '' }
+  form.value = { date: new Date().toISOString().split('T')[0], notes: '', goal: '' }
   editing.value = null
 }
 
@@ -82,7 +88,7 @@ function openCreate() {
 
 function openEdit(list) {
   editing.value = list.id
-  form.value = { date: list.date || new Date().toISOString().split('T')[0], notes: list.notes || '' }
+  form.value = { date: list.date || new Date().toISOString().split('T')[0], notes: list.notes || '', goal: list.goal ?? '' }
   showModal.value = true
 }
 
@@ -90,10 +96,15 @@ async function save() {
   if (!form.value.date) return
   saving.value = true
   try {
+    const data = {
+      date: form.value.date,
+      notes: form.value.notes,
+      goal: form.value.goal ? Number(form.value.goal) : null,
+    }
     if (editing.value) {
-      await updateDocument(auth.companyId, 'orderLists', editing.value, form.value)
+      await updateDocument(auth.companyId, 'orderLists', editing.value, data)
     } else {
-      await createDocument(auth.companyId, 'orderLists', form.value)
+      await createDocument(auth.companyId, 'orderLists', data)
     }
     showModal.value = false
     resetForm()
@@ -175,6 +186,15 @@ async function toggleArchive(list) {
             </span>
           </div>
           <p v-if="list.notes" class="mt-1 text-sm text-gray-500 truncate">{{ list.notes }}</p>
+          <p class="mt-1 text-xs text-gray-500">
+            {{ totalUnits(list.id) }}<span v-if="list.goal">/{{ list.goal }}</span> uds
+            <template v-if="list.goal">
+              <span v-if="totalUnits(list.id) < list.goal" class="text-amber-600">
+                · Faltan {{ list.goal - totalUnits(list.id) }} uds
+              </span>
+              <span v-else class="text-emerald-600">· Meta alcanzada</span>
+            </template>
+          </p>
           <p class="mt-1 text-xs text-gray-400">
             {{ list.createdAt ? timestampToDate(list.createdAt) : '' }}
           </p>
@@ -229,6 +249,11 @@ async function toggleArchive(list) {
           <label class="block text-sm font-medium text-gray-700">Notas</label>
           <textarea v-model="form.notes" rows="2" placeholder="Notas opcionales"
             class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"></textarea>
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Meta de ventas (unidades, opcional)</label>
+          <input v-model.number="form.goal" type="number" step="1" min="0" placeholder="Ej: 100"
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
         </div>
         <div class="flex gap-3 pt-2">
           <button type="button" @click="showModal = false"

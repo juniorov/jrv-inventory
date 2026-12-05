@@ -53,6 +53,8 @@ watch(() => form.value.productId, (id) => {
 
 const grandTotal = computed(() => orders.value.reduce((s, o) => s + (o.total || 0), 0))
 const grandPaid = computed(() => orders.value.reduce((s, o) => s + paidAmount(o), 0))
+const totalUnitsSold = computed(() => orders.value.reduce((s, o) => s + (o.quantity || 0), 0))
+const remainingToGoal = computed(() => orderList.value?.goal ? orderList.value.goal - totalUnitsSold.value : null)
 
 const productsSummary = computed(() => {
   const map = {}
@@ -295,6 +297,12 @@ function buildShareText() {
     lines.push(`Pagado: ${formatCurrency(grandPaid.value)}`)
     lines.push(`Pendiente: ${formatCurrency(grandTotal.value - grandPaid.value)}`)
   }
+  lines.push(`Unidades totales: ${totalUnitsSold.value}`)
+  if (orderList.value?.goal) {
+    lines.push(remainingToGoal.value > 0
+      ? `Faltan ${remainingToGoal.value} uds para la meta de ${orderList.value.goal}`
+      : `Meta de ${orderList.value.goal} uds alcanzada`)
+  }
 
   return lines.join('\n')
 }
@@ -374,7 +382,18 @@ async function copyShareText() {
 
     <div v-else class="space-y-3">
       <div class="rounded-2xl border bg-white p-4 shadow-sm">
-        <h3 class="mb-3 text-sm font-semibold text-gray-700">Resumen por producto</h3>
+        <div class="mb-3 flex items-center justify-between">
+          <h3 class="text-sm font-semibold text-gray-700">Resumen por producto</h3>
+          <span class="text-sm font-medium text-gray-900">{{ totalUnitsSold }} uds totales</span>
+        </div>
+        <div v-if="orderList?.goal" class="mb-3 text-sm">
+          <span v-if="remainingToGoal > 0" class="text-amber-600">
+            Faltan {{ remainingToGoal }} uds para la meta de {{ orderList.goal }}
+          </span>
+          <span v-else class="text-emerald-600">
+            ¡Meta de {{ orderList.goal }} uds alcanzada! ({{ totalUnitsSold - orderList.goal }} de más)
+          </span>
+        </div>
         <div class="divide-y divide-gray-100 text-sm">
           <div v-for="p in productsSummary" :key="p.name" class="flex items-center justify-between py-1.5">
             <span class="text-gray-700">{{ p.name }}</span>

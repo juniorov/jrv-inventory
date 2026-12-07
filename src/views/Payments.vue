@@ -113,14 +113,14 @@ function statusColor(status) {
     />
 
     <div v-if="loading" class="space-y-3">
-      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-2xl bg-gray-200"></div>
+      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-xl bg-gray-100"></div>
     </div>
 
     <EmptyState
       v-else-if="!clients.length"
-      icon="💳"
-      title="No hay clientes"
-      description="Primero agrega clientes para registrar pagos"
+      icon="card"
+      title="Primero agrega clientes"
+      description="Los pagos se registran por cliente. Agrégalos en la sección Clientes."
     />
 
     <div v-else class="space-y-3">
@@ -136,7 +136,7 @@ function statusColor(status) {
       <div
         v-for="client in filteredClients"
         :key="client.id"
-        class="rounded-2xl border bg-white p-4 shadow-sm"
+        class="card-row p-4"
       >
         <div class="flex items-center justify-between mb-3">
           <h3 class="font-semibold text-gray-900">{{ client.name }}</h3>

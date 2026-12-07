@@ -2,6 +2,9 @@
 import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
+import { Calculator, ClipboardList, CreditCard, Factory, Handshake, LayoutDashboard, Link, Package, Truck, Users } from 'lucide-vue-next'
+import logo from '../assets/logo.png'
+import logoMark from '../assets/logo-mark.png'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -9,24 +12,24 @@ const route = useRoute()
 const sidebarOpen = ref(false)
 
 const navigation = [
-  { name: 'Dashboard', path: '/', icon: '📊' },
-  { name: 'Clientes', path: '/clients', icon: '👥' },
-  { name: 'Productos', path: '/products', icon: '📦' },
-  { name: 'Cotización', path: '/quotation', icon: '🧮' },
-  { name: 'Listas de Pedidos', path: '/order-lists', icon: '📋' },
-  { name: 'Lotes', path: '/batches', icon: '🏭' },
-  { name: 'Grupos Entrega', path: '/delivery-groups', icon: '🚚' },
-  { name: 'Pagos', path: '/payments', icon: '💳' },
-  { name: 'Socios', path: '/members', icon: '🤝' },
-  { name: 'Invitaciones', path: '/invitations', icon: '🔗' },
+  { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+  { name: 'Clientes', path: '/clients', icon: Users },
+  { name: 'Productos', path: '/products', icon: Package },
+  { name: 'Cotización', path: '/quotation', icon: Calculator },
+  { name: 'Listas de pedidos', path: '/order-lists', icon: ClipboardList },
+  { name: 'Lotes', path: '/batches', icon: Factory },
+  { name: 'Grupos de entrega', path: '/delivery-groups', icon: Truck },
+  { name: 'Pagos', path: '/payments', icon: CreditCard },
+  { name: 'Socios', path: '/members', icon: Handshake },
+  { name: 'Invitaciones', path: '/invitations', icon: Link },
 ]
 
 const bottomNav = [
-  { name: 'Dashboard', path: '/', icon: '📊' },
-  { name: 'Pedidos', path: '/order-lists', icon: '📋' },
-  { name: 'Clientes', path: '/clients', icon: '👥' },
-  { name: 'Productos', path: '/products', icon: '📦' },
-  { name: 'Entrega', path: '/delivery-groups', icon: '🚚' },
+  { name: 'Dashboard', path: '/', icon: LayoutDashboard },
+  { name: 'Pedidos', path: '/order-lists', icon: ClipboardList },
+  { name: 'Clientes', path: '/clients', icon: Users },
+  { name: 'Productos', path: '/products', icon: Package },
+  { name: 'Entrega', path: '/delivery-groups', icon: Truck },
 ]
 
 async function handleLogout() {
@@ -50,7 +53,7 @@ function isActive(path) {
         </svg>
       </button>
       <span class="flex items-center gap-2 font-semibold text-ink">
-        <span class="flex h-6 w-6 items-center justify-center rounded-md bg-ink text-xs font-bold text-brand">{{ auth.company?.name?.charAt(0) || 'J' }}</span>
+        <span class="flex h-7 w-7 items-center justify-center rounded-md bg-brand p-1"><img :src="logoMark" alt="" class="h-full w-full object-contain" /></span>
         {{ auth.company?.name }}
       </span>
       <button @click="handleLogout" class="rounded-lg p-2 text-gray-500 hover:bg-gray-100" aria-label="Cerrar sesión">
@@ -69,14 +72,8 @@ function isActive(path) {
       sidebarOpen ? 'translate-x-0' : '-translate-x-full'
     ]">
       <div class="flex h-full flex-col">
-        <div class="hidden items-center gap-3 border-b px-6 py-5 lg:flex">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-lg font-bold text-brand">
-            {{ auth.company?.name?.charAt(0) || 'J' }}
-          </div>
-          <div>
-            <p class="font-semibold text-gray-900">{{ auth.company?.name }}</p>
-            <p class="text-xs text-gray-500">Control de inventario</p>
-          </div>
+        <div class="hidden border-b px-6 py-5 lg:block">
+          <img :src="logo" :alt="auth.company?.name || 'Antojitos Caseros'" class="h-auto w-full max-w-[13rem]" />
         </div>
 
         <nav class="flex-1 space-y-1 overflow-y-auto p-4">
@@ -92,7 +89,7 @@ function isActive(path) {
                 : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
             ]"
           >
-            <span class="text-lg">{{ item.icon }}</span>
+            <component :is="item.icon" class="h-5 w-5 shrink-0" :stroke-width="isActive(item.path) ? 2.25 : 1.75" />
             {{ item.name }}
           </router-link>
         </nav>
@@ -145,7 +142,9 @@ function isActive(path) {
               : 'text-gray-500'
           ]"
         >
-          <span :class="['rounded-full px-3 text-xl transition-colors', isActive(item.path) ? 'bg-brand' : '']">{{ item.icon }}</span>
+          <span :class="['flex items-center justify-center rounded-full px-4 py-1 transition-colors', isActive(item.path) ? 'bg-brand' : '']">
+            <component :is="item.icon" class="h-5 w-5" :stroke-width="isActive(item.path) ? 2.25 : 1.75" />
+          </span>
           <span class="truncate">{{ item.name }}</span>
         </router-link>
       </div>

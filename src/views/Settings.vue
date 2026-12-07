@@ -31,10 +31,10 @@ async function save() {
 
 <template>
   <div>
-    <h1 class="mb-6 text-2xl font-bold text-gray-900">Configuración</h1>
+    <h1 class="mb-6 font-display text-2xl font-extrabold text-gray-900">Configuración</h1>
 
     <div class="space-y-6">
-      <div class="rounded-2xl border bg-white p-6 shadow-sm">
+      <div class="card-panel p-6">
         <h2 class="mb-4 text-lg font-semibold text-gray-900">Empresa</h2>
         <form @submit.prevent="save" class="space-y-4">
           <div>
@@ -50,7 +50,7 @@ async function save() {
         </form>
       </div>
 
-      <div class="rounded-2xl border bg-white p-6 shadow-sm">
+      <div class="card-panel p-6">
         <h2 class="mb-4 text-lg font-semibold text-gray-900">Equipo</h2>
         <p class="mb-4 text-sm text-gray-500">Gestiona los miembros de tu empresa y genera invitaciones.</p>
         <div class="flex flex-wrap gap-3">

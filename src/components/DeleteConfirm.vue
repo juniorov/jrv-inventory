@@ -1,4 +1,5 @@
 <script setup>
+import { TriangleAlert } from 'lucide-vue-next'
 import Modal from './Modal.vue'
 
 defineProps({
@@ -14,7 +15,7 @@ const emit = defineEmits(['close', 'confirm'])
   <Modal :open="open" title="Confirmar" size="sm" @close="$emit('close')">
     <div class="space-y-4">
       <div class="text-center">
-        <span class="inline-flex items-center justify-center h-12 w-12 rounded-full bg-red-100 text-2xl">⚠️</span>
+        <span class="inline-flex h-12 w-12 items-center justify-center rounded-full bg-red-100 text-red-600"><TriangleAlert class="h-6 w-6" /></span>
         <h3 class="mt-3 text-lg font-semibold text-gray-900">{{ title }}</h3>
         <p class="mt-1 text-sm text-gray-500">{{ message }}</p>
       </div>

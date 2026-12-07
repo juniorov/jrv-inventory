@@ -1,4 +1,5 @@
 <script setup>
+import { ClipboardList, GripVertical, Trash2 } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
@@ -125,7 +126,7 @@ async function saveOrder() {
 <template>
   <div>
     <PageHeader
-      title="Grupos de Entrega"
+      title="Grupos de entrega"
       description="Agrupa clientes para rutas de entrega"
       :showButton="true"
       buttonText="Crear grupo"
@@ -134,14 +135,14 @@ async function saveOrder() {
     />
 
     <div v-if="loading" class="space-y-3">
-      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-2xl bg-gray-200"></div>
+      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-xl bg-gray-100"></div>
     </div>
 
     <EmptyState
       v-else-if="!visibleGroups.length"
-      icon="🚚"
-      title="No hay grupos de entrega"
-      description="Crea un grupo para organizar las entregas"
+      icon="truck"
+      title="Todavía no hay grupos"
+      description="Junta a los clientes de una misma ruta para entregarles en orden."
       actionText="Crear grupo"
       @action="openCreate"
     />
@@ -157,14 +158,14 @@ async function saveOrder() {
       <div
         v-for="group in visibleGroups"
         :key="group.id"
-        class="rounded-2xl border bg-white p-4 shadow-sm transition hover:shadow-md"
+        class="card-row p-4 transition-colors hover:border-gray-400"
       >
         <div class="flex items-start justify-between">
           <div class="flex min-w-0 flex-1 items-start gap-2">
             <span
               class="drag-handle mt-0.5 cursor-grab touch-none select-none text-gray-300 active:cursor-grabbing"
               title="Arrastrar para reordenar"
-            >⠿</span>
+            ><GripVertical class="h-5 w-5" /></span>
             <div
               class="min-w-0 flex-1 cursor-pointer"
               @click="router.push(`/delivery-groups/${group.id}`)"
@@ -173,9 +174,9 @@ async function saveOrder() {
                 <h3 class="font-semibold text-gray-900">{{ group.name }}</h3>
                 <span
                   v-if="getOrderListLabel(group.orderListId)"
-                  class="inline-block rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700"
+                  class="inline-flex items-center gap-1 rounded-full bg-blue-50 px-2 py-0.5 text-xs font-medium text-blue-700"
                 >
-                  📋 {{ getOrderListLabel(group.orderListId) }}
+                  <ClipboardList class="h-3 w-3" />{{ getOrderListLabel(group.orderListId) }}
                 </span>
               </div>
               <p class="mt-1 text-sm text-gray-500">{{ group.clientIds?.length || 0 }} clientes</p>
@@ -184,8 +185,8 @@ async function saveOrder() {
           <button
             @click.stop="confirmDelete(group.id)"
             class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"
-          >
-            🗑️
+           aria-label="Eliminar">
+            <Trash2 class="h-4 w-4" />
           </button>
         </div>
         <div v-if="group.clientIds?.length" class="mt-3 flex flex-wrap gap-1.5">

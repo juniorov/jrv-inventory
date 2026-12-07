@@ -1,4 +1,5 @@
 <script setup>
+import { MapPin, Pencil, Phone, Trash2 } from 'lucide-vue-next'
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { subscribeToCollection, createDocument, updateDocument, deleteDocument } from '../utils/helpers'
@@ -93,7 +94,7 @@ async function remove() {
   <div>
     <PageHeader
       title="Clientes"
-      description="Gestiona tus clientes"
+      description="Contactos y ubicaciones para pedidos y entregas"
       :showButton="true"
       buttonText="Nuevo cliente"
       buttonIcon="➕"
@@ -110,15 +111,15 @@ async function remove() {
     </div>
 
     <div v-if="loading" class="space-y-3">
-      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-2xl bg-gray-200"></div>
+      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-xl bg-gray-100"></div>
     </div>
 
     <EmptyState
       v-else-if="!clients.length"
-      icon="👥"
-      title="No hay clientes"
-      description="Agrega tu primer cliente para comenzar"
-      actionText="Agregar cliente"
+      icon="users"
+      title="Todavía no hay clientes"
+      description="Agrega el primero con su teléfono y ubicación para usarlo en pedidos y entregas."
+      actionText="Nuevo cliente"
       @action="openCreate"
     />
 
@@ -132,29 +133,29 @@ async function remove() {
       <div
         v-for="client in filteredClients"
         :key="client.id"
-        class="flex items-center justify-between rounded-2xl border bg-white p-4 shadow-sm"
+        class="flex items-center justify-between card-row p-4"
       >
         <div class="min-w-0 flex-1">
           <h3 class="font-semibold text-gray-900">{{ client.name }}</h3>
           <div class="mt-1 flex flex-wrap gap-3 text-sm text-gray-500">
-            <span v-if="client.phone">📞 {{ client.phone }}</span>
+            <span v-if="client.phone" class="inline-flex items-center gap-1"><Phone class="h-3.5 w-3.5" />{{ client.phone }}</span>
             <a
               v-if="client.googleMapsUrl"
               :href="client.googleMapsUrl"
               target="_blank"
               rel="noopener"
-              class="text-emerald-600 hover:underline"
+              class="inline-flex items-center gap-1 text-emerald-600 hover:underline"
             >
-              📍 Ver ubicación
+              <MapPin class="h-3.5 w-3.5" />Ver ubicación
             </a>
           </div>
         </div>
         <div class="flex items-center gap-2 ml-3">
-          <button @click="openEdit(client)" class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
-            ✏️
+          <button @click="openEdit(client)" class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600" aria-label="Editar">
+            <Pencil class="h-4 w-4" />
           </button>
-          <button @click="confirmDelete(client.id)" class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600">
-            🗑️
+          <button @click="confirmDelete(client.id)" class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600" aria-label="Eliminar">
+            <Trash2 class="h-4 w-4" />
           </button>
         </div>
       </div>

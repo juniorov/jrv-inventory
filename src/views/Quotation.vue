@@ -1,4 +1,5 @@
 <script setup>
+import { TriangleAlert } from 'lucide-vue-next'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { subscribeToCollection, formatCurrency } from '../utils/helpers'
@@ -80,11 +81,11 @@ const vendiendoBajoCosto = computed(() => precioMayorista.value < costoUnitario.
     />
 
     <div v-if="loading" class="space-y-3">
-      <div class="h-40 animate-pulse rounded-2xl bg-gray-200"></div>
+      <div class="h-40 animate-pulse rounded-xl bg-gray-100"></div>
     </div>
 
     <div v-else class="space-y-4">
-      <div class="rounded-2xl border bg-white p-4 shadow-sm">
+      <div class="card-panel p-4">
         <div v-if="avgCostPerUnit !== null" class="mb-4 rounded-xl bg-gray-50 px-3 py-2 text-xs text-gray-500">
           Costo promedio de producción calculado: <span class="font-semibold text-gray-700">{{ formatCurrency(avgCostPerUnit) }}</span>
           por unidad (basado en {{ totalUnitsSold }} unidades vendidas)
@@ -139,16 +140,16 @@ const vendiendoBajoCosto = computed(() => precioMayorista.value < costoUnitario.
         </div>
       </div>
 
-      <div v-if="showResult" class="rounded-2xl border bg-white p-4 shadow-sm">
+      <div v-if="showResult" class="card-panel p-4">
         <h3 class="mb-3 font-semibold text-gray-900">{{ selectedProduct?.name }} — Resultado</h3>
 
-        <div v-if="vendiendoBajoCosto" class="mb-4 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
-          ⚠️ Estarías vendiendo por debajo del costo de producción.
+        <div v-if="vendiendoBajoCosto" class="flex items-center gap-2 mb-4 rounded-xl bg-red-50 px-3 py-2 text-sm font-medium text-red-700">
+          <TriangleAlert class="h-4 w-4 shrink-0" />Estarías vendiendo por debajo del costo de producción.
         </div>
 
         <div class="mb-4 rounded-xl bg-emerald-50 px-4 py-3">
           <p class="text-xs font-medium text-emerald-700">Total a pagar por el cliente ({{ cantidad }} unidades)</p>
-          <p class="text-2xl font-bold text-emerald-700">{{ formatCurrency(totalAPagar) }}</p>
+          <p class="font-display text-2xl font-extrabold text-emerald-700">{{ formatCurrency(totalAPagar) }}</p>
         </div>
 
         <div class="space-y-1 text-sm">

@@ -1,4 +1,5 @@
 <script setup>
+import { Pencil, Trash2 } from 'lucide-vue-next'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { subscribeToCollection, createDocument, updateDocument, deleteDocument, formatCurrency } from '../utils/helpers'
@@ -77,7 +78,7 @@ async function remove() {
   <div>
     <PageHeader
       title="Productos"
-      description="Gestiona tus productos"
+      description="Lo que vendes y a qué precio"
       :showButton="true"
       buttonText="Nuevo producto"
       buttonIcon="➕"
@@ -85,15 +86,15 @@ async function remove() {
     />
 
     <div v-if="loading" class="space-y-3">
-      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-2xl bg-gray-200"></div>
+      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-xl bg-gray-100"></div>
     </div>
 
     <EmptyState
       v-else-if="!products.length"
-      icon="📦"
-      title="No hay productos"
-      description="Agrega tu primer producto"
-      actionText="Agregar producto"
+      icon="package"
+      title="Todavía no hay productos"
+      description="Agrega lo que vendes con su precio para poder tomar pedidos."
+      actionText="Nuevo producto"
       @action="openCreate"
     />
 
@@ -101,18 +102,18 @@ async function remove() {
       <div
         v-for="product in products"
         :key="product.id"
-        class="flex items-center justify-between rounded-2xl border bg-white p-4 shadow-sm"
+        class="flex items-center justify-between card-row p-4"
       >
         <div class="min-w-0 flex-1">
           <h3 class="font-semibold text-gray-900">{{ product.name }}</h3>
           <p class="mt-1 text-sm text-emerald-600 font-medium">{{ formatCurrency(product.price) }}</p>
         </div>
         <div class="flex items-center gap-2 ml-3">
-          <button @click="openEdit(product)" class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
-            ✏️
+          <button @click="openEdit(product)" class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600" aria-label="Editar">
+            <Pencil class="h-4 w-4" />
           </button>
-          <button @click="confirmDelete(product.id)" class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600">
-            🗑️
+          <button @click="confirmDelete(product.id)" class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600" aria-label="Eliminar">
+            <Trash2 class="h-4 w-4" />
           </button>
         </div>
       </div>

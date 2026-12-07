@@ -1,4 +1,5 @@
 <script setup>
+import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, Pencil, Trash2 } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
@@ -132,7 +133,7 @@ async function toggleArchive(list) {
 <template>
   <div>
     <PageHeader
-      title="Listas de Pedidos"
+      title="Listas de pedidos"
       description="Agrupa pedidos por fecha"
       :showButton="true"
       buttonText="Nueva lista"
@@ -141,15 +142,15 @@ async function toggleArchive(list) {
     />
 
     <div v-if="loading" class="space-y-3">
-      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-2xl bg-gray-200"></div>
+      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-xl bg-gray-100"></div>
     </div>
 
     <EmptyState
       v-else-if="!lists.length"
-      icon="📋"
-      title="No hay listas de pedidos"
-      description="Crea una lista para agrupar pedidos por fecha"
-      actionText="Crear lista"
+      icon="clipboard"
+      title="Todavía no hay listas"
+      description="Crea una lista por fecha de entrega y agrega ahí los pedidos de cada cliente."
+      actionText="Nueva lista"
       @action="openCreate"
     />
 
@@ -158,7 +159,7 @@ async function toggleArchive(list) {
         v-for="list in paginatedLists"
         :key="list.id"
         :class="[
-          'flex flex-col gap-3 rounded-2xl border bg-white p-4 shadow-sm sm:flex-row sm:items-center sm:justify-between',
+          'flex flex-col gap-3 card-row p-4 sm:flex-row sm:items-center sm:justify-between',
           list.archived ? 'opacity-60' : ''
         ]"
       >
@@ -203,18 +204,19 @@ async function toggleArchive(list) {
           <button @click="router.push(`/order-lists/${list.id}`)" class="flex-1 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-emerald-700 hover:bg-emerald-100 sm:flex-none">
             Ver pedidos
           </button>
-          <button @click="openEdit(list)" class="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600">
-            ✏️
+          <button @click="openEdit(list)" class="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600" aria-label="Editar">
+            <Pencil class="h-4 w-4" />
           </button>
           <button
             @click="toggleArchive(list)"
             :title="list.archived ? 'Desarchivar' : 'Archivar'"
             class="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600"
           >
-            {{ list.archived ? '📤' : '📦' }}
+            <ArchiveRestore v-if="list.archived" class="h-4 w-4" />
+            <Archive v-else class="h-4 w-4" />
           </button>
-          <button @click="confirmDelete(list.id)" class="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600">
-            🗑️
+          <button @click="confirmDelete(list.id)" class="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600" aria-label="Eliminar">
+            <Trash2 class="h-4 w-4" />
           </button>
         </div>
       </div>
@@ -223,17 +225,19 @@ async function toggleArchive(list) {
         <button
           @click="goToPage(currentPage - 1)"
           :disabled="currentPage === 1"
-          class="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent"
+          class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent"
         >
-          ← Anterior
+          <ChevronLeft class="h-4 w-4" />
+          Anterior
         </button>
         <span class="text-sm text-gray-500">Página {{ currentPage }} de {{ totalPages }}</span>
         <button
           @click="goToPage(currentPage + 1)"
           :disabled="currentPage === totalPages"
-          class="rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent"
+          class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent"
         >
-          Siguiente →
+          Siguiente
+          <ChevronRight class="h-4 w-4" />
         </button>
       </div>
     </div>

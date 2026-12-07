@@ -1,4 +1,5 @@
 <script setup>
+import { ArrowLeft, Check, GripVertical, Plus, Trash2 } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
@@ -234,28 +235,30 @@ async function toggleDelivered(clientId) {
   <div>
     <div class="mb-6">
       <button @click="router.push('/delivery-groups')" class="mb-3 flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
-        ← Volver a grupos
+        <ArrowLeft class="h-4 w-4" />
+        Volver a grupos
       </button>
       <div v-if="group" class="flex items-center justify-between">
-        <h1 class="text-2xl font-bold text-gray-900">{{ group.name }}</h1>
+        <h1 class="font-display text-2xl font-extrabold text-gray-900">{{ group.name }}</h1>
         <button
           @click="showAddClient = true"
           class="inline-flex items-center gap-2 self-start rounded-xl bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800 active:scale-[0.97]"
         >
-          ➕ Agregar cliente
+          <Plus class="h-4 w-4" />
+          Agregar cliente
         </button>
       </div>
     </div>
 
     <div v-if="loading" class="space-y-3">
-      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-2xl bg-gray-200"></div>
+      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-xl bg-gray-100"></div>
     </div>
 
     <EmptyState
       v-else-if="!sortedClients.length"
-      icon="🚚"
+      icon="truck"
       title="No hay clientes en este grupo"
-      description="Agrega clientes a la ruta de entrega"
+      description="Agrega los clientes de esta ruta y ordénalos arrastrándolos."
       actionText="Agregar cliente"
       @action="showAddClient = true"
     />
@@ -271,14 +274,14 @@ async function toggleDelivered(clientId) {
       <div
         v-for="client in sortedClients"
         :key="client.id"
-        :class="['rounded-2xl border bg-white p-4 shadow-sm', isDelivered(client.id) ? 'opacity-60' : '']"
+        :class="['card-row p-4', isDelivered(client.id) ? 'opacity-60' : '']"
       >
         <div class="flex items-center justify-between mb-3">
           <div class="flex items-center gap-2 min-w-0">
             <span
-              class="drag-handle cursor-grab touch-none select-none text-gray-300 active:cursor-grabbing text-lg leading-none"
+              class="drag-handle cursor-grab touch-none select-none text-gray-300 active:cursor-grabbing"
               title="Arrastrar para reordenar"
-            >⠿</span>
+            ><GripVertical class="h-5 w-5" /></span>
             <button
               type="button"
               @click="toggleDelivered(client.id)"
@@ -287,7 +290,7 @@ async function toggleDelivered(clientId) {
                 'flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 text-sm transition',
                 isDelivered(client.id) ? 'border-emerald-600 bg-emerald-600 text-white' : 'border-gray-300 text-transparent hover:border-emerald-400'
               ]"
-            >✓</button>
+            ><Check class="h-3.5 w-3.5" :stroke-width="3" /></button>
             <h3 :class="['font-semibold', isDelivered(client.id) ? 'text-gray-500 line-through' : 'text-gray-900']">{{ client.name }}</h3>
           </div>
           <div class="flex items-center gap-1">
@@ -297,8 +300,8 @@ async function toggleDelivered(clientId) {
             <button
               @click="removeClient(client.id)"
               class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600"
-            >
-              🗑️
+             aria-label="Eliminar">
+              <Trash2 class="h-4 w-4" />
             </button>
           </div>
         </div>

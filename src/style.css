@@ -10,6 +10,8 @@
  * su variante soft; el resto de shades se interpolan en el mismo hue.
  */
 @theme {
+  --font-sans: 'Archivo Variable', ui-sans-serif, system-ui, sans-serif;
+
   /* Marca: amarillo + negro (acento sutil sobre la base índigo) */
   --color-brand: #fed700;
   --color-brand-soft: #fff7cc;
@@ -88,6 +90,24 @@
   --color-green-900: #0e5431;
 }
 
+/* Titulares y cifras: Archivo ensanchado, más compacto en tracking */
+@utility font-display {
+  font-stretch: 115%;
+  letter-spacing: -0.015em;
+}
+
+/* Jerarquía de superficies:
+ * card-row   → elementos repetidos de una lista (plano, sin sombra)
+ * card-panel → secciones únicas: gráficos, formularios, resúmenes
+ * Totales clave de cada pantalla usan bg-ink (ver Dashboard/OrderListDetail). */
+@utility card-row {
+  @apply rounded-xl border border-gray-200 bg-white;
+}
+
+@utility card-panel {
+  @apply rounded-2xl border border-gray-200 bg-white shadow-[0_1px_3px_rgb(0_0_0/0.05)];
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;
@@ -95,6 +115,7 @@
 
   body {
     @apply min-h-dvh;
+    font-variant-numeric: tabular-nums;
   }
 
   ::selection {

@@ -29,7 +29,7 @@ async function handleJoin() {
   <div class="flex min-h-dvh items-center justify-center bg-ink px-4">
     <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
       <div class="mb-6 text-center">
-        <h1 class="text-2xl font-bold text-gray-900">Unirse a Empresa</h1>
+        <h1 class="font-display text-2xl font-extrabold text-gray-900">Unirse a Empresa</h1>
         <p class="mt-1 text-sm text-gray-500">Ingresa el código de invitación</p>
       </div>
 

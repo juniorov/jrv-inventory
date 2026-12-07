@@ -39,7 +39,7 @@ async function handleLogout() {
       </div>
 
       <div class="mb-6 text-center">
-        <h1 class="text-2xl font-bold text-gray-900">Crear Empresa</h1>
+        <h1 class="font-display text-2xl font-extrabold text-gray-900">Crear empresa</h1>
         <p class="mt-1 text-sm text-gray-500">Esta cuenta no tiene una empresa asociada.</p>
         <p class="text-xs text-gray-400 mt-1">Si ya creaste una empresa desde otro dispositivo, asegúrate de usar la misma cuenta de Google o pide un link de invitación.</p>
       </div>

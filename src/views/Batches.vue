@@ -1,4 +1,5 @@
 <script setup>
+import { Pencil, Trash2 } from 'lucide-vue-next'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import {
@@ -132,15 +133,15 @@ async function remove() {
     />
 
     <div v-if="loading" class="space-y-3">
-      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-2xl bg-gray-200"></div>
+      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-xl bg-gray-100"></div>
     </div>
 
     <EmptyState
       v-else-if="!batches.length"
-      icon="🏭"
-      title="No hay lotes registrados"
-      description="Registra los costos de producción por lote"
-      actionText="Crear lote"
+      icon="factory"
+      title="Todavía no hay lotes"
+      description="Anota lo que gastaste en cada producción para ver la ganancia real de cada lista."
+      actionText="Nuevo lote"
       @action="openCreate"
     />
 
@@ -148,7 +149,7 @@ async function remove() {
       <div
         v-for="batch in batches"
         :key="batch.id"
-        class="rounded-2xl border bg-white p-4 shadow-sm"
+        class="card-row p-4"
       >
         <div class="flex items-start justify-between">
           <div class="min-w-0 flex-1">
@@ -186,11 +187,11 @@ async function remove() {
             <p v-if="batch.notes" class="mt-1 text-sm text-gray-500">{{ batch.notes }}</p>
           </div>
           <div class="flex items-center gap-1 ml-3">
-            <button @click="openEdit(batch)" class="rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600">
-              ✏️
+            <button @click="openEdit(batch)" class="rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600" aria-label="Editar">
+              <Pencil class="h-4 w-4" />
             </button>
-            <button @click="confirmDelete(batch.id)" class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600">
-              🗑️
+            <button @click="confirmDelete(batch.id)" class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600" aria-label="Eliminar">
+              <Trash2 class="h-4 w-4" />
             </button>
           </div>
         </div>

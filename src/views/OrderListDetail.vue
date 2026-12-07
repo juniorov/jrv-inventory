@@ -1,4 +1,5 @@
 <script setup>
+import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
@@ -335,11 +336,12 @@ async function copyShareText() {
   <div>
     <div class="mb-6">
       <button @click="router.push('/order-lists')" class="mb-3 flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
-        ← Volver a listas
+        <ArrowLeft class="h-4 w-4" />
+        Volver a listas
       </button>
       <div class="flex items-center justify-between">
         <div>
-          <h1 class="text-2xl font-bold text-gray-900">
+          <h1 class="font-display text-2xl font-extrabold text-gray-900">
             Pedidos {{ orderList?.date || '' }}
           </h1>
           <p v-if="orderList?.notes" class="mt-1 text-sm text-gray-500">{{ orderList.notes }}</p>
@@ -361,27 +363,28 @@ async function copyShareText() {
             @click="openCreate"
             class="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800 active:scale-[0.97]"
           >
-            ➕ Agregar pedido
+            <Plus class="h-4 w-4" />
+          Agregar pedido
           </button>
         </div>
       </div>
     </div>
 
     <div v-if="loading" class="space-y-3">
-      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-2xl bg-gray-200"></div>
+      <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-xl bg-gray-100"></div>
     </div>
 
     <EmptyState
       v-else-if="!orders.length"
-      icon="📝"
-      title="No hay pedidos en esta lista"
-      description="Agrega pedidos con cliente y producto"
+      icon="notebook"
+      title="Esta lista no tiene pedidos"
+      description="Agrega un pedido eligiendo el cliente, el producto y la cantidad."
       actionText="Agregar pedido"
       @action="openCreate"
     />
 
     <div v-else class="space-y-3">
-      <div class="rounded-2xl border bg-white p-4 shadow-sm">
+      <div class="card-panel p-4">
         <div class="mb-3 flex items-center justify-between">
           <h3 class="text-sm font-semibold text-gray-700">Resumen por producto</h3>
           <span class="text-sm font-medium text-gray-900">{{ totalUnitsSold }} uds totales</span>
@@ -424,7 +427,7 @@ async function copyShareText() {
         <div
           v-for="order in filteredOrders"
           :key="order.id"
-          class="rounded-2xl border bg-white p-4 shadow-sm"
+          class="card-row p-4"
         >
           <div class="flex items-start justify-between">
             <div class="min-w-0 flex-1">
@@ -448,18 +451,18 @@ async function copyShareText() {
               >
                 Pagar
               </button>
-              <button @click="openEdit(order)" class="rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600">
-                ✏️
+              <button @click="openEdit(order)" class="rounded-lg p-2 text-gray-400 hover:bg-blue-50 hover:text-blue-600" aria-label="Editar">
+                <Pencil class="h-4 w-4" />
               </button>
-              <button @click="confirmDelete(order.id)" class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600">
-                🗑️
+              <button @click="confirmDelete(order.id)" class="rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600" aria-label="Eliminar">
+                <Trash2 class="h-4 w-4" />
               </button>
             </div>
           </div>
         </div>
       </template>
 
-      <div v-if="clientsWithMultipleOrders.length" class="rounded-2xl border bg-white p-4 shadow-sm">
+      <div v-if="clientsWithMultipleOrders.length" class="card-panel p-4">
         <h3 class="mb-3 text-sm font-semibold text-gray-700">Clientes con varios pedidos</h3>
         <div class="divide-y divide-gray-100 text-sm">
           <div v-for="c in clientsWithMultipleOrders" :key="c.clientId" class="flex items-center justify-between py-1.5">
@@ -474,16 +477,16 @@ async function copyShareText() {
         </div>
       </div>
 
-      <div class="rounded-2xl border bg-emerald-50 p-4">
+      <div class="rounded-2xl bg-ink p-4 text-white">
         <div class="flex items-center justify-between">
-          <span class="font-semibold text-gray-900">Total general</span>
-          <span class="text-xl font-bold text-emerald-700">{{ formatCurrency(grandTotal) }}</span>
+          <span class="font-semibold">Total general</span>
+          <span class="font-display text-xl font-extrabold text-brand">{{ formatCurrency(grandTotal) }}</span>
         </div>
-        <div v-if="grandPaid > 0" class="mt-1 flex items-center justify-between text-sm text-emerald-600">
+        <div v-if="grandPaid > 0" class="mt-1 flex items-center justify-between text-sm text-gray-300">
           <span>Pagado</span>
           <span class="font-medium">{{ formatCurrency(grandPaid) }}</span>
         </div>
-        <div class="mt-1 flex items-center justify-between text-sm text-gray-500">
+        <div class="mt-1 flex items-center justify-between text-sm text-gray-400">
           <span>Pendiente</span>
           <span class="font-medium">{{ formatCurrency(grandTotal - grandPaid) }}</span>
         </div>

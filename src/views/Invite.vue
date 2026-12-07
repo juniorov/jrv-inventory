@@ -1,4 +1,5 @@
 <script setup>
+import { CircleCheck, CircleX, Link } from 'lucide-vue-next'
 import { ref, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { doc, getDoc, collection, query, where, getDocs, addDoc, updateDoc } from 'firebase/firestore'
@@ -113,9 +114,9 @@ async function handleAccept() {
       <!-- Login required -->
       <div v-else-if="state === 'login'" class="py-4">
         <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand">
-          <span class="text-3xl font-bold text-emerald-600">🔗</span>
+          <Link class="h-8 w-8 text-ink" />
         </div>
-        <h1 class="mb-1 text-xl font-bold text-gray-900">Invitación</h1>
+        <h1 class="mb-1 font-display text-xl font-extrabold text-gray-900">Invitación</h1>
         <p v-if="invitation" class="mb-4 text-sm text-gray-500">
           Fuiste invitado a <strong>{{ invitation.name || 'una empresa' }}</strong>
         </p>
@@ -138,9 +139,9 @@ async function handleAccept() {
       <!-- Ready to accept -->
       <div v-else-if="state === 'ready'" class="py-4">
         <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand">
-          <span class="text-3xl font-bold text-emerald-600">🔗</span>
+          <Link class="h-8 w-8 text-ink" />
         </div>
-        <h1 class="mb-1 text-xl font-bold text-gray-900">Invitación</h1>
+        <h1 class="mb-1 font-display text-xl font-extrabold text-gray-900">Invitación</h1>
         <p v-if="invitation" class="mb-4 text-sm text-gray-500">
           Fuiste invitado a <strong>{{ invitation.name || 'la empresa' }}</strong>
         </p>
@@ -164,9 +165,9 @@ async function handleAccept() {
       <!-- Done -->
       <div v-else-if="state === 'done'" class="py-4">
         <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand">
-          <span class="text-3xl">✅</span>
+          <CircleCheck class="h-8 w-8 text-ink" />
         </div>
-        <h1 class="mb-2 text-xl font-bold text-gray-900">¡Invitación aceptada!</h1>
+        <h1 class="mb-2 font-display text-xl font-extrabold text-gray-900">¡Invitación aceptada!</h1>
         <p class="mb-6 text-sm text-gray-500">Ya eres miembro de la empresa.</p>
         <button
           @click="router.push('/')"
@@ -179,9 +180,9 @@ async function handleAccept() {
       <!-- Error -->
       <div v-else class="py-4">
         <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-red-100">
-          <span class="text-3xl">❌</span>
+          <CircleX class="h-8 w-8 text-red-600" />
         </div>
-        <h1 class="mb-2 text-xl font-bold text-gray-900">Error</h1>
+        <h1 class="mb-2 font-display text-xl font-extrabold text-gray-900">Error</h1>
         <p class="mb-6 text-sm text-gray-500">{{ error }}</p>
         <button
           @click="router.push('/')"

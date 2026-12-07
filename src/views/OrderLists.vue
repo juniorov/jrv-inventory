@@ -243,17 +243,17 @@ async function toggleArchive(list) {
         <div>
           <label class="block text-sm font-medium text-gray-700">Fecha *</label>
           <input v-model="form.date" type="date" required
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Notas</label>
           <textarea v-model="form.notes" rows="2" placeholder="Notas opcionales"
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"></textarea>
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60"></textarea>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Meta de ventas (unidades, opcional)</label>
           <input v-model.number="form.goal" type="number" step="1" min="0" placeholder="Ej: 100"
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
         </div>
         <div class="flex gap-3 pt-2">
           <button type="button" @click="showModal = false"
@@ -261,7 +261,7 @@ async function toggleArchive(list) {
             Cancelar
           </button>
           <button type="submit" :disabled="saving || !form.date"
-            class="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
+            class="flex-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50">
             {{ saving ? 'Guardando...' : 'Guardar' }}
           </button>
         </div>

@@ -19,7 +19,7 @@ defineEmits(['action'])
     <button
       v-if="showButton"
       @click="$emit('action')"
-      class="inline-flex items-center gap-2 self-start rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-700 active:scale-[0.97]"
+      class="inline-flex items-center gap-2 self-start rounded-xl bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-gray-800 active:scale-[0.97]"
     >
       <span>{{ buttonIcon }}</span>
       {{ buttonText }}

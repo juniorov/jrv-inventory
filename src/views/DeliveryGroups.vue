@@ -205,7 +205,7 @@ async function saveOrder() {
         <div>
           <label class="block text-sm font-medium text-gray-700">Nombre *</label>
           <input v-model="createForm.name" type="text" required autofocus
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
         </div>
         <SearchSelect
           v-model="createForm.orderListId"
@@ -219,7 +219,7 @@ async function saveOrder() {
             Cancelar
           </button>
           <button type="submit" :disabled="saving || !createForm.name.trim()"
-            class="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
+            class="flex-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50">
             {{ saving ? 'Guardando...' : 'Crear' }}
           </button>
         </div>

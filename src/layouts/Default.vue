@@ -49,7 +49,10 @@ function isActive(path) {
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
         </svg>
       </button>
-      <span class="font-semibold text-emerald-700">{{ auth.company?.name }}</span>
+      <span class="flex items-center gap-2 font-semibold text-ink">
+        <span class="flex h-6 w-6 items-center justify-center rounded-md bg-ink text-xs font-bold text-brand">{{ auth.company?.name?.charAt(0) || 'J' }}</span>
+        {{ auth.company?.name }}
+      </span>
       <button @click="handleLogout" class="rounded-lg p-2 text-gray-500 hover:bg-gray-100" aria-label="Cerrar sesión">
         <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
           <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
@@ -67,7 +70,7 @@ function isActive(path) {
     ]">
       <div class="flex h-full flex-col">
         <div class="hidden items-center gap-3 border-b px-6 py-5 lg:flex">
-          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-600 text-lg font-bold text-white">
+          <div class="flex h-10 w-10 items-center justify-center rounded-xl bg-ink text-lg font-bold text-brand">
             {{ auth.company?.name?.charAt(0) || 'J' }}
           </div>
           <div>
@@ -83,9 +86,9 @@ function isActive(path) {
             :to="item.path"
             @click="sidebarOpen = false"
             :class="[
-              'flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors',
+              'relative flex items-center gap-3 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors',
               isActive(item.path)
-                ? 'bg-emerald-50 text-emerald-700'
+                ? 'bg-brand-soft font-semibold text-ink before:absolute before:inset-y-2 before:left-0 before:w-1 before:rounded-full before:bg-brand-deep'
                 : 'text-gray-600 hover:bg-gray-100 hover:text-gray-900'
             ]"
           >
@@ -111,7 +114,7 @@ function isActive(path) {
               class="h-8 w-8 rounded-full"
               alt="Avatar"
             />
-            <div v-else class="flex h-8 w-8 items-center justify-center rounded-full bg-emerald-100 text-sm font-medium text-emerald-700">
+            <div v-else class="flex h-8 w-8 items-center justify-center rounded-full bg-ink text-sm font-medium text-brand">
               {{ auth.user?.displayName?.charAt(0) || 'U' }}
             </div>
             <div class="flex-1 min-w-0">
@@ -138,11 +141,11 @@ function isActive(path) {
           :class="[
             'flex flex-col items-center gap-0.5 py-1.5 px-2 text-xs font-medium transition-colors min-w-0 flex-1',
             isActive(item.path)
-              ? 'text-emerald-600'
+              ? 'font-semibold text-ink'
               : 'text-gray-500'
           ]"
         >
-          <span class="text-xl">{{ item.icon }}</span>
+          <span :class="['rounded-full px-3 text-xl transition-colors', isActive(item.path) ? 'bg-brand' : '']">{{ item.icon }}</span>
           <span class="truncate">{{ item.name }}</span>
         </router-link>
       </div>

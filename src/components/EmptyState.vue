@@ -16,7 +16,7 @@ defineEmits(['action'])
     <button
       v-if="actionText"
       @click="$emit('action')"
-      class="mt-4 inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-emerald-700 active:scale-[0.97]"
+      class="mt-4 inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-sm transition-all hover:bg-gray-800 active:scale-[0.97]"
     >
       {{ actionText }}
     </button>

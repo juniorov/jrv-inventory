@@ -38,9 +38,9 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <div v-if="auth.loading" class="flex h-dvh items-center justify-center bg-emerald-600">
+  <div v-if="auth.loading" class="flex h-dvh items-center justify-center bg-ink">
     <div class="text-center">
-      <div class="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-white border-t-transparent"></div>
+      <div class="mx-auto mb-4 h-12 w-12 animate-spin rounded-full border-4 border-brand border-t-transparent"></div>
       <p class="text-lg font-medium text-white">Cargando...</p>
     </div>
   </div>
@@ -60,8 +60,8 @@ onBeforeUnmount(() => {
       class="fixed bottom-20 left-4 right-4 z-50 md:bottom-6 md:left-auto md:right-6 md:w-80"
     >
       <div class="flex items-center gap-3 rounded-2xl border border-gray-200 bg-white p-4 shadow-lg">
-        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-emerald-600">
-          <span class="text-lg font-bold text-white">J</span>
+        <div class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-ink">
+          <span class="text-lg font-bold text-brand">J</span>
         </div>
         <div class="min-w-0 flex-1">
           <p class="text-sm font-semibold leading-tight text-gray-900">Instalar Control de Inventario</p>
@@ -80,7 +80,7 @@ onBeforeUnmount(() => {
           </button>
           <button
             type="button"
-            class="rounded-lg bg-emerald-600 px-3 py-2 text-xs font-bold text-white hover:bg-emerald-700"
+            class="rounded-lg bg-ink px-3 py-2 text-xs font-bold text-white hover:bg-gray-800"
             @click="installApp"
           >
             Instalar

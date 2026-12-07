@@ -94,7 +94,7 @@ function onKeydown(e) {
         :placeholder="placeholder"
         :readonly="disabled"
         :class="[
-          'block w-full rounded-xl border px-4 py-3 pr-10 text-sm placeholder-gray-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200',
+          'block w-full rounded-xl border px-4 py-3 pr-10 text-sm placeholder-gray-400 focus:border-ink focus:ring-2 focus:ring-brand/60',
           disabled ? 'bg-gray-100 text-gray-500 cursor-not-allowed' : 'border-gray-300'
         ]"
       />
@@ -129,7 +129,7 @@ function onKeydown(e) {
         @mouseenter="highlightIndex = i"
         :class="[
           'cursor-pointer px-4 py-3 text-sm transition-colors',
-          i === highlightIndex ? 'bg-emerald-50 text-emerald-700' : 'text-gray-700 hover:bg-gray-50'
+          i === highlightIndex ? 'bg-brand-soft text-ink' : 'text-gray-700 hover:bg-gray-50'
         ]"
       >
         {{ option.label }}

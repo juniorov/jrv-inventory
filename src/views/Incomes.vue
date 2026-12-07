@@ -131,25 +131,25 @@ async function remove() {
         <div>
           <label class="block text-sm font-medium text-gray-700">Concepto *</label>
           <input v-model="form.concept" type="text" required placeholder="Ej: Venta de pedidos"
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Categoría</label>
           <input v-model="form.category" type="text" placeholder="Ej: Ventas, Otros"
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Monto *</label>
           <div class="relative mt-1">
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">₡</span>
             <input v-model.number="form.amount" type="number" step="0.01" min="0" required placeholder="0.00"
-              class="block w-full rounded-xl border border-gray-300 px-4 py-3 pl-8 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+              class="block w-full rounded-xl border border-gray-300 px-4 py-3 pl-8 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
           </div>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Fecha</label>
           <input v-model="form.date" type="date"
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
         </div>
         <div class="flex gap-3 pt-2">
           <button type="button" @click="showModal = false"
@@ -157,7 +157,7 @@ async function remove() {
             Cancelar
           </button>
           <button type="submit" :disabled="saving || !form.concept.trim() || !form.amount"
-            class="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
+            class="flex-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50">
             {{ saving ? 'Guardando...' : 'Guardar' }}
           </button>
         </div>

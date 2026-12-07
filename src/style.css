@@ -10,6 +10,12 @@
  * su variante soft; el resto de shades se interpolan en el mismo hue.
  */
 @theme {
+  /* Marca: amarillo + negro (acento sutil sobre la base índigo) */
+  --color-brand: #fed700;
+  --color-brand-soft: #fff7cc;
+  --color-brand-deep: #e0bd00;
+  --color-ink: #000000;
+
   --color-gray-50: #f8f9fb;
   --color-gray-100: #eef0f4;
   --color-gray-200: #dfe3ea;
@@ -89,5 +95,10 @@
 
   body {
     @apply min-h-dvh;
+  }
+
+  ::selection {
+    background-color: var(--color-brand);
+    color: var(--color-ink);
   }
 }

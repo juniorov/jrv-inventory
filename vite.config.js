@@ -14,7 +14,7 @@ export default defineConfig({
         name: 'Control Inventario',
         short_name: 'Control Inventario',
         description: 'Control de inventario para pedidos de comidas familiares',
-        theme_color: '#059669',
+        theme_color: '#000000',
         background_color: '#ffffff',
         display: 'standalone',
         scope: '/',

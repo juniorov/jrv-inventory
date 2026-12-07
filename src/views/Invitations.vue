@@ -105,7 +105,7 @@ function linkToShow(memberId) {
           <button
             v-if="!linkToShow(member.id)"
             @click="generateLink(member)"
-            class="rounded-xl bg-emerald-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 active:scale-[0.97]"
+            class="rounded-xl bg-ink px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-gray-800 active:scale-[0.97]"
           >
             Generar link
           </button>

@@ -30,7 +30,7 @@ async function handleLogout() {
 </script>
 
 <template>
-  <div class="flex min-h-dvh items-center justify-center bg-gradient-to-br from-emerald-500 to-emerald-800 px-4">
+  <div class="flex min-h-dvh items-center justify-center bg-ink px-4">
     <div class="w-full max-w-md rounded-2xl bg-white p-8 shadow-xl">
       <div class="mb-2 flex items-center justify-center gap-2 text-sm text-gray-500">
         <img v-if="auth.user?.photoURL" :src="auth.user.photoURL" class="h-6 w-6 rounded-full" />
@@ -52,7 +52,7 @@ async function handleLogout() {
             type="text"
             required
             placeholder="Ej: JRV Cocina"
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm placeholder-gray-400 shadow-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm placeholder-gray-400 shadow-sm focus:border-ink focus:ring-2 focus:ring-brand/60"
           />
         </div>
 
@@ -62,7 +62,7 @@ async function handleLogout() {
         <button
           type="submit"
           :disabled="loading || !companyName.trim()"
-          class="w-full rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-emerald-700 disabled:cursor-not-allowed disabled:opacity-50"
+          class="w-full rounded-xl bg-ink px-6 py-3 text-sm font-medium text-white shadow-sm transition-colors hover:bg-gray-800 disabled:cursor-not-allowed disabled:opacity-50"
         >
           {{ loading ? 'Creando...' : 'Crear empresa' }}
         </button>

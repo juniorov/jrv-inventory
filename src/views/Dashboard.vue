@@ -189,9 +189,9 @@ onUnmounted(() => {
         <p class="text-xs font-medium uppercase tracking-wider text-gray-500">Gastos</p>
         <p class="mt-1 text-2xl font-bold text-red-600">{{ fmtNoDec(stats.totalExpenses) }}</p>
       </div>
-      <div class="rounded-2xl border bg-white p-4 shadow-sm">
-        <p class="text-xs font-medium uppercase tracking-wider text-gray-500">Balance</p>
-        <p :class="['mt-1 text-2xl font-bold', stats.balance >= 0 ? 'text-emerald-600' : 'text-red-600']">
+      <div class="rounded-2xl bg-ink p-4 shadow-sm">
+        <p class="text-xs font-medium uppercase tracking-wider text-gray-400">Balance</p>
+        <p :class="['mt-1 text-2xl font-bold', stats.balance >= 0 ? 'text-brand' : 'text-red-400']">
           {{ fmtNoDec(stats.balance) }}
         </p>
       </div>
@@ -236,7 +236,7 @@ onUnmounted(() => {
               </div>
               <div class="mt-1 h-1.5 w-full max-w-xs overflow-hidden rounded-full bg-gray-100">
                 <div
-                  class="h-full rounded-full bg-emerald-500"
+                  class="h-full rounded-full bg-brand-deep"
                   :style="{ width: `${(c.quantity / maxQuantity) * 100}%` }"
                 />
               </div>

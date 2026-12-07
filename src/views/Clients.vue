@@ -105,7 +105,7 @@ async function remove() {
         v-model="searchQuery"
         type="text"
         placeholder="Buscar cliente por nombre..."
-        class="block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm placeholder-gray-400 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+        class="block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm placeholder-gray-400 focus:border-ink focus:ring-2 focus:ring-brand/60"
       />
     </div>
 
@@ -165,17 +165,17 @@ async function remove() {
         <div>
           <label class="block text-sm font-medium text-gray-700">Nombre *</label>
           <input v-model="form.name" type="text" required placeholder="Nombre del cliente"
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Teléfono</label>
           <input v-model="form.phone" type="tel" placeholder="+52 555 123 4567"
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">URL Google Maps</label>
           <input v-model="form.googleMapsUrl" type="url" placeholder="https://maps.app.goo.gl/..."
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
         </div>
         <div class="flex gap-3 pt-2">
           <button type="button" @click="showModal = false"
@@ -183,7 +183,7 @@ async function remove() {
             Cancelar
           </button>
           <button type="submit" :disabled="saving || !form.name.trim()"
-            class="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
+            class="flex-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50">
             {{ saving ? 'Guardando...' : 'Guardar' }}
           </button>
         </div>

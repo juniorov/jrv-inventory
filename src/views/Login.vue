@@ -16,11 +16,11 @@ async function handleLogin() {
 </script>
 
 <template>
-  <div class="flex min-h-dvh items-center justify-center bg-gradient-to-br from-emerald-500 to-emerald-800 px-4">
+  <div class="flex min-h-dvh items-center justify-center bg-ink px-4">
     <div class="w-full max-w-sm rounded-2xl bg-white p-8 shadow-xl">
       <div class="mb-8 text-center">
-        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100">
-          <span class="text-3xl font-bold text-emerald-600">J</span>
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand">
+          <span class="text-3xl font-bold text-ink">J</span>
         </div>
         <h1 class="text-2xl font-bold text-gray-900">Control de Inventario</h1>
       </div>

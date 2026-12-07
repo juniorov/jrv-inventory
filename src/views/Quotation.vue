@@ -108,7 +108,7 @@ const vendiendoBajoCosto = computed(() => precioMayorista.value < costoUnitario.
               <div class="relative mt-1">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">₡</span>
                 <input v-model.number="costoUnitario" type="number" step="0.01" min="0"
-                  class="block w-full rounded-xl border border-gray-300 px-4 py-3 pl-8 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+                  class="block w-full rounded-xl border border-gray-300 px-4 py-3 pl-8 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
               </div>
             </div>
             <div>
@@ -116,7 +116,7 @@ const vendiendoBajoCosto = computed(() => precioMayorista.value < costoUnitario.
               <div class="relative mt-1">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">₡</span>
                 <input v-model.number="precioReal" type="number" step="0.01" min="0"
-                  class="block w-full rounded-xl border border-gray-300 px-4 py-3 pl-8 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+                  class="block w-full rounded-xl border border-gray-300 px-4 py-3 pl-8 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
               </div>
             </div>
           </div>
@@ -125,14 +125,14 @@ const vendiendoBajoCosto = computed(() => precioMayorista.value < costoUnitario.
             <div>
               <label class="block text-sm font-medium text-gray-700">Cantidad al por mayor</label>
               <input v-model.number="cantidad" type="number" step="1" min="1"
-                class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+                class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
             </div>
             <div>
               <label class="block text-sm font-medium text-gray-700">Precio unitario al por mayor</label>
               <div class="relative mt-1">
                 <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">₡</span>
                 <input v-model.number="precioMayorista" type="number" step="0.01" min="0" placeholder="0.00"
-                  class="block w-full rounded-xl border border-gray-300 px-4 py-3 pl-8 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+                  class="block w-full rounded-xl border border-gray-300 px-4 py-3 pl-8 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
               </div>
             </div>
           </div>

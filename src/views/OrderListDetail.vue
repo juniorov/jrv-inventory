@@ -359,7 +359,7 @@ async function copyShareText() {
           </button>
           <button
             @click="openCreate"
-            class="inline-flex items-center gap-2 rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 active:scale-[0.97]"
+            class="inline-flex items-center gap-2 rounded-xl bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800 active:scale-[0.97]"
           >
             ➕ Agregar pedido
           </button>
@@ -412,7 +412,7 @@ async function copyShareText() {
           v-model="searchQuery"
           type="text"
           placeholder="Buscar por cliente..."
-          class="w-full rounded-xl border border-gray-300 py-3 pl-10 pr-4 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200"
+          class="w-full rounded-xl border border-gray-300 py-3 pl-10 pr-4 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60"
         />
       </div>
 
@@ -512,7 +512,7 @@ async function copyShareText() {
         <div>
           <label class="block text-sm font-medium text-gray-700">Cantidad *</label>
           <input v-model.number="form.quantity" type="number" min="1" required
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Precio unitario *</label>
@@ -520,7 +520,7 @@ async function copyShareText() {
             <span class="absolute left-3 top-1/2 -translate-y-1/2 text-sm text-gray-500">₡</span>
             <input v-model.number="form.unitPrice" type="number" step="0.01" min="0" required placeholder="0.00"
               @focus="autoFillPrice"
-              class="block w-full rounded-xl border border-gray-300 px-4 py-3 pl-8 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+              class="block w-full rounded-xl border border-gray-300 px-4 py-3 pl-8 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
           </div>
           <p v-if="selectedProduct" class="mt-1 text-xs text-gray-400">
             Precio base: {{ formatCurrency(selectedProduct.price) }}
@@ -535,7 +535,7 @@ async function copyShareText() {
             Cancelar
           </button>
           <button type="submit" :disabled="saving || !form.clientId || !form.productId || !form.unitPrice"
-            class="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
+            class="flex-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50">
             {{ saving ? 'Guardando...' : editingOrder ? 'Guardar cambios' : 'Agregar' }}
           </button>
         </div>
@@ -555,7 +555,7 @@ async function copyShareText() {
         <div>
           <label class="block text-sm font-medium text-gray-700">Método de pago</label>
           <select v-model="payForm.method"
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200">
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60">
             <option value="sinpe">Sinpe Móvil</option>
             <option value="efectivo">Efectivo</option>
             <option value="otro">Otro</option>
@@ -564,7 +564,7 @@ async function copyShareText() {
         <div>
           <label class="block text-sm font-medium text-gray-700">Monto</label>
           <input v-model.number="payForm.amount" type="number" min="1" required
-            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
         </div>
         <div class="flex gap-3 pt-2">
           <button type="button" @click="showPayModal = false"
@@ -572,7 +572,7 @@ async function copyShareText() {
             Cancelar
           </button>
           <button type="submit" :disabled="saving || !payForm.amount"
-            class="flex-1 rounded-xl bg-emerald-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
+            class="flex-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50">
             {{ saving ? 'Guardando...' : 'Pagar' }}
           </button>
         </div>

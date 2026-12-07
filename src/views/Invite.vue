@@ -102,17 +102,17 @@ async function handleAccept() {
 </script>
 
 <template>
-  <div class="flex min-h-dvh items-center justify-center bg-gradient-to-br from-emerald-500 to-emerald-800 px-4">
+  <div class="flex min-h-dvh items-center justify-center bg-ink px-4">
     <div class="w-full max-w-md rounded-2xl bg-white p-8 text-center shadow-xl">
       <!-- Verifying -->
       <div v-if="state === 'verifying'" class="py-8">
-        <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent"></div>
+        <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-ink border-t-transparent"></div>
         <p class="text-gray-600">Verificando invitación...</p>
       </div>
 
       <!-- Login required -->
       <div v-else-if="state === 'login'" class="py-4">
-        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100">
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand">
           <span class="text-3xl font-bold text-emerald-600">🔗</span>
         </div>
         <h1 class="mb-1 text-xl font-bold text-gray-900">Invitación</h1>
@@ -137,7 +137,7 @@ async function handleAccept() {
 
       <!-- Ready to accept -->
       <div v-else-if="state === 'ready'" class="py-4">
-        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100">
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand">
           <span class="text-3xl font-bold text-emerald-600">🔗</span>
         </div>
         <h1 class="mb-1 text-xl font-bold text-gray-900">Invitación</h1>
@@ -149,7 +149,7 @@ async function handleAccept() {
         </p>
         <button
           @click="handleAccept"
-          class="w-full rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white shadow-sm hover:bg-emerald-700 active:scale-[0.97]"
+          class="w-full rounded-xl bg-ink px-6 py-3 text-sm font-medium text-white shadow-sm hover:bg-gray-800 active:scale-[0.97]"
         >
           Aceptar invitación
         </button>
@@ -157,20 +157,20 @@ async function handleAccept() {
 
       <!-- Accepting -->
       <div v-else-if="state === 'accepting'" class="py-8">
-        <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-emerald-600 border-t-transparent"></div>
+        <div class="mx-auto mb-4 h-10 w-10 animate-spin rounded-full border-4 border-ink border-t-transparent"></div>
         <p class="text-gray-600">Aceptando invitación...</p>
       </div>
 
       <!-- Done -->
       <div v-else-if="state === 'done'" class="py-4">
-        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-emerald-100">
+        <div class="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-2xl bg-brand">
           <span class="text-3xl">✅</span>
         </div>
         <h1 class="mb-2 text-xl font-bold text-gray-900">¡Invitación aceptada!</h1>
         <p class="mb-6 text-sm text-gray-500">Ya eres miembro de la empresa.</p>
         <button
           @click="router.push('/')"
-          class="w-full rounded-xl bg-emerald-600 px-6 py-3 text-sm font-medium text-white shadow-sm hover:bg-emerald-700"
+          class="w-full rounded-xl bg-ink px-6 py-3 text-sm font-medium text-white shadow-sm hover:bg-gray-800"
         >
           Ir al dashboard
         </button>

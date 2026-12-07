@@ -40,10 +40,10 @@ async function save() {
           <div>
             <label class="block text-sm font-medium text-gray-700">Nombre de la empresa</label>
             <input v-model="form.name" type="text" required
-              class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200" />
+              class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
           </div>
           <button type="submit" :disabled="saving"
-            class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-emerald-700 disabled:opacity-50">
+            class="rounded-xl bg-ink px-5 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50">
             {{ saving ? 'Guardando...' : 'Guardar cambios' }}
           </button>
           <p v-if="message" class="text-sm font-medium text-emerald-600">{{ message }}</p>
@@ -55,11 +55,11 @@ async function save() {
         <p class="mb-4 text-sm text-gray-500">Gestiona los miembros de tu empresa y genera invitaciones.</p>
         <div class="flex flex-wrap gap-3">
           <button @click="router.push('/members')"
-            class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-emerald-700">
+            class="rounded-xl bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800">
             Gestionar socios
           </button>
           <button @click="router.push('/invitations')"
-            class="rounded-xl border border-emerald-600 px-5 py-2.5 text-sm font-medium text-emerald-700 hover:bg-emerald-50">
+            class="rounded-xl border border-ink px-5 py-2.5 text-sm font-medium text-ink hover:bg-brand-soft">
             Invitaciones
           </button>
         </div>

@@ -1,4 +1,6 @@
 <script setup>
+import Pagination from '../components/Pagination.vue'
+import { usePagination } from '../composables/usePagination'
 import { Trash2 } from 'lucide-vue-next'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
@@ -85,6 +87,9 @@ async function remove() {
   showDelete.value = false
   deletingId.value = null
 }
+
+// Paginación (regla del proyecto: 5 registros por página)
+const { page, totalPages, items: pageItems } = usePagination(members)
 </script>
 
 <template>
@@ -113,7 +118,7 @@ async function remove() {
 
     <div v-else class="space-y-3">
       <div
-        v-for="member in members"
+        v-for="member in pageItems"
         :key="member.id"
         class="flex items-center justify-between card-row p-4"
       >
@@ -135,6 +140,7 @@ async function remove() {
           <Trash2 class="h-4 w-4" />
         </button>
       </div>
+      <Pagination v-model:page="page" :total-pages="totalPages" />
     </div>
 
     <Modal :open="showModal" title="Agregar socio" @close="showModal = false">

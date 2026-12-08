@@ -1,4 +1,6 @@
 <script setup>
+import Pagination from '../components/Pagination.vue'
+import { usePagination } from '../composables/usePagination'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { subscribeToCollection } from '../utils/helpers'
@@ -71,6 +73,9 @@ function copyLink(link) {
 function linkToShow(memberId) {
   return generatedLinks.value[memberId] || existingLink(memberId)
 }
+
+// Paginación (regla del proyecto: 5 registros por página)
+const { page, totalPages, items: pageItems } = usePagination(pendingMembers)
 </script>
 
 <template>
@@ -93,7 +98,7 @@ function linkToShow(memberId) {
 
     <div v-else class="space-y-3">
       <div
-        v-for="member in pendingMembers"
+        v-for="member in pageItems"
         :key="member.id"
         class="card-row p-4"
       >
@@ -139,6 +144,7 @@ function linkToShow(memberId) {
           </div>
         </div>
       </div>
+      <Pagination v-model:page="page" :total-pages="totalPages" />
     </div>
   </div>
 </template>

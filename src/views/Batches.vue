@@ -1,4 +1,6 @@
 <script setup>
+import Pagination from '../components/Pagination.vue'
+import { usePagination } from '../composables/usePagination'
 import { Link2, Pencil, Trash2, Unlink } from 'lucide-vue-next'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -144,6 +146,9 @@ async function remove() {
   showDelete.value = false
   deletingId.value = null
 }
+
+// Paginación (regla del proyecto: 5 registros por página)
+const { page, totalPages, items: pageItems } = usePagination(visibleBatches, { resetOn: [filter] })
 </script>
 
 <template>
@@ -188,7 +193,7 @@ async function remove() {
         </p>
       </div>
       <div
-        v-for="batch in visibleBatches"
+        v-for="batch in pageItems"
         :key="batch.id"
         class="card-row p-4"
       >
@@ -250,6 +255,7 @@ async function remove() {
           </div>
         </div>
       </div>
+      <Pagination v-model:page="page" :total-pages="totalPages" />
     </div>
 
     <Modal :open="showModal" :title="editingBatch ? 'Editar lote' : 'Nuevo lote'" @close="showModal = false">

@@ -95,17 +95,20 @@ src/
   router/index.js      → 15 routes, auth/company guards, pending invite redirect
   utils/helpers.js     → Firestore CRUD + subscriptions + currency
   services/auth.service.js  → Firebase Auth primitives
-  composables/         → Empty (available for new composables)
-  components/          → Modal, PageHeader, EmptyState, DeleteConfirm, SearchSelect
+  composables/         → usePagination (shared list pagination)
+  components/          → Modal, PageHeader, EmptyState, DeleteConfirm, SearchSelect, Pagination
   layouts/Default.vue  → Responsive sidebar + nav + profile footer
   views/               → 18 views (3 orphaned: Expenses, Incomes, JoinCompany — not in router)
 ```
+
+### Rules
+
+- **Every list of records must be paginated, 5 per page by default.** Use `usePagination(source, { resetOn: [search, filter] })` from `src/composables/usePagination.js` and render `<Pagination v-model:page="page" :total-pages="totalPages" />`. Pass the full filtered/sorted array as `source`; put search/filter refs in `resetOn` so they return to page 1. For VueDraggable lists, pass a plain `ref` as `source` and bind `v-model="pageItems"`: reordering inside a page writes back into the full array, so order-saving code keeps using the full list. Summaries (Dashboard charts/top 5, OrderListDetail per-product and multi-order summaries) are not record lists and are exempt.
 
 ### Caveats
 
 - `src/views/Expenses.vue` and `Incomes.vue` exist but are NOT in the router. They read from `expenses` and `incomes` subcollections that may not exist in Firestore. Do not add them to the nav without understanding the data model.
 - `src/views/JoinCompany.vue` exists but is not in the router.
-- No composables yet — the `composables/` dir is empty.
 - Currency is CRC (Costa Rican Colón) everywhere.
 - UI language is Spanish (es).
 - Tailwind 4 with `@tailwindcss/vite` plugin (no PostCSS/tailwind.config needed).

@@ -1,4 +1,6 @@
 <script setup>
+import Pagination from '../components/Pagination.vue'
+import { usePagination } from '../composables/usePagination'
 import { ArrowLeft, Check, GripVertical, Plus, Trash2 } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -229,6 +231,9 @@ async function toggleDelivered(clientId) {
   await updateDoc(ref, payload)
   Object.assign(group.value, payload)
 }
+
+// Paginación (regla del proyecto: 5 registros por página)
+const { page, totalPages, items: pageItems } = usePagination(sortedClients)
 </script>
 
 <template>
@@ -265,14 +270,14 @@ async function toggleDelivered(clientId) {
 
     <VueDraggable
       v-else
-      v-model="sortedClients"
+      v-model="pageItems"
       handle=".drag-handle"
       :animation="150"
       class="space-y-3"
       @end="saveClientsOrder"
     >
       <div
-        v-for="client in sortedClients"
+        v-for="client in pageItems"
         :key="client.id"
         :class="['card-row p-4', isDelivered(client.id) ? 'opacity-60' : '']"
       >
@@ -340,6 +345,7 @@ async function toggleDelivered(clientId) {
         </div>
       </div>
     </VueDraggable>
+    <Pagination v-model:page="page" :total-pages="totalPages" />
 
     <!-- Add client modal -->
     <Modal :open="showAddClient" title="Agregar cliente al grupo" @close="showAddClient = false">

@@ -1,6 +1,8 @@
 <script setup>
-import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, Factory, Pencil, Trash2 } from 'lucide-vue-next'
-import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
+import { Archive, ArchiveRestore, Factory, Pencil, Trash2 } from 'lucide-vue-next'
+import Pagination from '../components/Pagination.vue'
+import { usePagination } from '../composables/usePagination'
+import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { subscribeToCollection, createDocument, updateDocument, deleteDocument, timestampToDate } from '../utils/helpers'
@@ -33,23 +35,8 @@ const listsWithoutBatch = computed(() => lists.value.filter(l => !hasBatch(l.id)
 const filter = ref('all')
 const filteredLists = computed(() => filter.value === 'nobatch' ? listsWithoutBatch.value : lists.value)
 
-const pageSize = 5
-const currentPage = ref(1)
-const totalPages = computed(() => Math.max(1, Math.ceil(filteredLists.value.length / pageSize)))
-const paginatedLists = computed(() => {
-  const start = (currentPage.value - 1) * pageSize
-  return filteredLists.value.slice(start, start + pageSize)
-})
-
-watch(filter, () => { currentPage.value = 1 })
-
-watch(totalPages, (pages) => {
-  if (currentPage.value > pages) currentPage.value = pages
-})
-
-function goToPage(page) {
-  currentPage.value = Math.min(Math.max(page, 1), totalPages.value)
-}
+// Paginación (regla del proyecto: 5 registros por página)
+const { page, totalPages, items: paginatedLists } = usePagination(filteredLists, { resetOn: [filter] })
 
 let unsubLists, unsubOrders, unsubBatches
 
@@ -264,25 +251,7 @@ async function toggleArchive(list) {
         </div>
       </div>
 
-      <div v-if="totalPages > 1" class="flex items-center justify-between pt-2">
-        <button
-          @click="goToPage(currentPage - 1)"
-          :disabled="currentPage === 1"
-          class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent"
-        >
-          <ChevronLeft class="h-4 w-4" />
-          Anterior
-        </button>
-        <span class="text-sm text-gray-500">Página {{ currentPage }} de {{ totalPages }}</span>
-        <button
-          @click="goToPage(currentPage + 1)"
-          :disabled="currentPage === totalPages"
-          class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm font-medium text-gray-600 hover:bg-gray-100 disabled:opacity-40 disabled:hover:bg-transparent"
-        >
-          Siguiente
-          <ChevronRight class="h-4 w-4" />
-        </button>
-      </div>
+      <Pagination v-model:page="page" :total-pages="totalPages" />
     </div>
 
     <Modal :open="showModal" :title="editing ? 'Editar lista' : 'Nueva lista de pedidos'" @close="showModal = false">

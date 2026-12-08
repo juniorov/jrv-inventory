@@ -1,4 +1,6 @@
 <script setup>
+import Pagination from '../components/Pagination.vue'
+import { usePagination } from '../composables/usePagination'
 import { Pencil, Trash2 } from 'lucide-vue-next'
 import { ref, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
@@ -72,6 +74,9 @@ async function remove() {
   showDelete.value = false
   deletingId.value = null
 }
+
+// Paginación (regla del proyecto: 5 registros por página)
+const { page, totalPages, items: pageItems } = usePagination(products)
 </script>
 
 <template>
@@ -100,7 +105,7 @@ async function remove() {
 
     <div v-else class="space-y-3">
       <div
-        v-for="product in products"
+        v-for="product in pageItems"
         :key="product.id"
         class="flex items-center justify-between card-row p-4"
       >
@@ -117,6 +122,7 @@ async function remove() {
           </button>
         </div>
       </div>
+      <Pagination v-model:page="page" :total-pages="totalPages" />
     </div>
 
     <Modal :open="showModal" :title="editing ? 'Editar producto' : 'Nuevo producto'" @close="showModal = false">

@@ -1,4 +1,6 @@
 <script setup>
+import Pagination from '../components/Pagination.vue'
+import { usePagination } from '../composables/usePagination'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import {
@@ -99,6 +101,9 @@ function statusColor(status) {
   if (status === 'Parcial') return 'bg-amber-100 text-amber-700'
   return 'bg-red-100 text-red-700'
 }
+
+// Paginación (regla del proyecto: 5 registros por página)
+const { page, totalPages, items: pageItems } = usePagination(filteredClients, { resetOn: [selectedClientId] })
 </script>
 
 <template>
@@ -134,7 +139,7 @@ function statusColor(status) {
       </div>
 
       <div
-        v-for="client in filteredClients"
+        v-for="client in pageItems"
         :key="client.id"
         class="card-row p-4"
       >
@@ -161,6 +166,7 @@ function statusColor(status) {
           </div>
         </div>
       </div>
+      <Pagination v-model:page="page" :total-pages="totalPages" />
     </div>
 
     <Modal :open="showModal" title="Registrar pago" @close="showModal = false">

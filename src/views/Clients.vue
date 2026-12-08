@@ -1,4 +1,6 @@
 <script setup>
+import Pagination from '../components/Pagination.vue'
+import { usePagination } from '../composables/usePagination'
 import { MapPin, Pencil, Phone, Trash2 } from 'lucide-vue-next'
 import { ref, onMounted, onUnmounted, computed } from 'vue'
 import { useAuthStore } from '../stores/auth'
@@ -88,6 +90,9 @@ async function remove() {
   showDelete.value = false
   deletingId.value = null
 }
+
+// Paginación (regla del proyecto: 5 registros por página)
+const { page, totalPages, items: pageItems } = usePagination(filteredClients, { resetOn: [searchQuery] })
 </script>
 
 <template>
@@ -131,7 +136,7 @@ async function remove() {
         No se encontraron clientes con ese nombre.
       </div>
       <div
-        v-for="client in filteredClients"
+        v-for="client in pageItems"
         :key="client.id"
         class="flex items-center justify-between card-row p-4"
       >
@@ -159,6 +164,7 @@ async function remove() {
           </button>
         </div>
       </div>
+      <Pagination v-model:page="page" :total-pages="totalPages" />
     </div>
 
     <Modal :open="showModal" :title="editing ? 'Editar cliente' : 'Nuevo cliente'" @close="showModal = false">

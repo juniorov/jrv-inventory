@@ -1,4 +1,6 @@
 <script setup>
+import Pagination from '../components/Pagination.vue'
+import { usePagination } from '../composables/usePagination'
 import { ArrowLeft, Pencil, Plus, Trash2 } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
@@ -330,6 +332,9 @@ async function copyShareText() {
     alert('No se pudo copiar el resumen. Intenta de nuevo.')
   }
 }
+
+// Paginación (regla del proyecto: 5 registros por página)
+const { page, totalPages, items: pageItems } = usePagination(filteredOrders, { resetOn: [searchQuery] })
 </script>
 
 <template>
@@ -425,7 +430,7 @@ async function copyShareText() {
 
       <template v-else>
         <div
-          v-for="order in filteredOrders"
+          v-for="order in pageItems"
           :key="order.id"
           class="card-row p-4"
         >
@@ -460,6 +465,7 @@ async function copyShareText() {
             </div>
           </div>
         </div>
+        <Pagination v-model:page="page" :total-pages="totalPages" />
       </template>
 
       <div v-if="clientsWithMultipleOrders.length" class="card-panel p-4">

@@ -1,4 +1,6 @@
 <script setup>
+import Pagination from '../components/Pagination.vue'
+import { usePagination } from '../composables/usePagination'
 import { ClipboardList, GripVertical, Trash2 } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
@@ -121,6 +123,9 @@ async function saveOrder() {
   })
   await batch.commit()
 }
+
+// Paginación (regla del proyecto: 5 registros por página)
+const { page, totalPages, items: pageItems } = usePagination(visibleGroups)
 </script>
 
 <template>
@@ -149,14 +154,14 @@ async function saveOrder() {
 
     <VueDraggable
       v-else
-      v-model="visibleGroups"
+      v-model="pageItems"
       handle=".drag-handle"
       :animation="150"
       class="space-y-3"
       @end="saveOrder"
     >
       <div
-        v-for="group in visibleGroups"
+        v-for="group in pageItems"
         :key="group.id"
         class="card-row p-4 transition-colors hover:border-gray-400"
       >
@@ -200,6 +205,7 @@ async function saveOrder() {
         </div>
       </div>
     </VueDraggable>
+    <Pagination v-model:page="page" :total-pages="totalPages" />
 
     <Modal :open="showCreate" title="Crear grupo de entrega" @close="showCreate = false">
       <form @submit.prevent="createGroup" class="space-y-4">

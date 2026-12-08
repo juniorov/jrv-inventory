@@ -1,5 +1,5 @@
 <script setup>
-import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, Pencil, Trash2 } from 'lucide-vue-next'
+import { Archive, ArchiveRestore, ChevronLeft, ChevronRight, Factory, Pencil, Trash2 } from 'lucide-vue-next'
 import { ref, computed, watch, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
@@ -13,6 +13,8 @@ const auth = useAuthStore()
 const router = useRouter()
 const lists = ref([])
 const orders = ref([])
+const batches = ref([])
+const batchesLoaded = ref(false)
 const showModal = ref(false)
 const editing = ref(null)
 const showDelete = ref(false)
@@ -22,13 +24,24 @@ const loading = ref(true)
 
 const form = ref({ date: new Date().toISOString().split('T')[0], notes: '', goal: '' })
 
+// Listas sin lote: sus pedidos no cuentan como ingreso en el Dashboard.
+const listsWithBatch = computed(() => new Set(batches.value.map(b => b.orderListId).filter(Boolean)))
+function hasBatch(listId) {
+  return !batchesLoaded.value || listsWithBatch.value.has(listId)
+}
+const listsWithoutBatch = computed(() => lists.value.filter(l => !hasBatch(l.id)))
+const filter = ref('all')
+const filteredLists = computed(() => filter.value === 'nobatch' ? listsWithoutBatch.value : lists.value)
+
 const pageSize = 5
 const currentPage = ref(1)
-const totalPages = computed(() => Math.max(1, Math.ceil(lists.value.length / pageSize)))
+const totalPages = computed(() => Math.max(1, Math.ceil(filteredLists.value.length / pageSize)))
 const paginatedLists = computed(() => {
   const start = (currentPage.value - 1) * pageSize
-  return lists.value.slice(start, start + pageSize)
+  return filteredLists.value.slice(start, start + pageSize)
 })
+
+watch(filter, () => { currentPage.value = 1 })
 
 watch(totalPages, (pages) => {
   if (currentPage.value > pages) currentPage.value = pages
@@ -38,7 +51,7 @@ function goToPage(page) {
   currentPage.value = Math.min(Math.max(page, 1), totalPages.value)
 }
 
-let unsubLists, unsubOrders
+let unsubLists, unsubOrders, unsubBatches
 
 onMounted(() => {
   unsubLists = subscribeToCollection(auth.companyId, 'orderLists', (items) => {
@@ -48,11 +61,16 @@ onMounted(() => {
   unsubOrders = subscribeToCollection(auth.companyId, 'orders', (items) => {
     orders.value = items
   })
+  unsubBatches = subscribeToCollection(auth.companyId, 'batches', (items) => {
+    batches.value = items
+    batchesLoaded.value = true
+  })
 })
 
 onUnmounted(() => {
   unsubLists?.()
   unsubOrders?.()
+  unsubBatches?.()
 })
 
 function listHasPending(listId) {
@@ -155,6 +173,22 @@ async function toggleArchive(list) {
     />
 
     <div v-else class="space-y-3">
+      <div v-if="listsWithoutBatch.length" class="flex flex-wrap items-center gap-2">
+        <button
+          v-for="opt in [{ key: 'all', label: 'Todas', count: lists.length }, { key: 'nobatch', label: 'Sin lote', count: listsWithoutBatch.length }]"
+          :key="opt.key"
+          @click="filter = opt.key"
+          :class="[
+            'rounded-full border px-3 py-1 text-sm font-medium transition-colors',
+            filter === opt.key ? 'border-ink bg-ink text-white' : 'border-gray-300 bg-white text-gray-600 hover:border-gray-400'
+          ]"
+        >
+          {{ opt.label }} ({{ opt.count }})
+        </button>
+        <p v-if="filter === 'nobatch'" class="w-full text-sm text-gray-500">
+          Los pedidos de estas listas no cuentan como ingreso en el Dashboard hasta que tengan un lote.
+        </p>
+      </div>
       <div
         v-for="list in paginatedLists"
         :key="list.id"
@@ -172,6 +206,15 @@ async function toggleArchive(list) {
             >
               Archivada
             </span>
+            <router-link
+              v-if="!hasBatch(list.id)"
+              :to="{ path: '/batches', query: { orderListId: list.id } }"
+              class="inline-flex shrink-0 items-center gap-1 rounded-full bg-amber-100 px-2 py-0.5 text-xs font-medium text-amber-700 hover:bg-amber-200"
+              title="Crear un lote para esta lista"
+            >
+              <Factory class="h-3 w-3" />
+              Sin lote · crear
+            </router-link>
             <span
               v-if="listHasPending(list.id)"
               class="inline-flex shrink-0 items-center gap-1 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"

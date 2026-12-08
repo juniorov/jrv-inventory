@@ -46,10 +46,17 @@ const producedOrders = computed(() =>
 const stats = computed(() => {
   const totalIncome = producedOrders.value.reduce((s, o) => s + (o.total || 0), 0)
   const totalExpenses = batches.value.reduce((s, b) => s + (b.totalCost || 0), 0)
-  const pendingPayments = orders.value.filter(o => {
+  // Cobrado / Por cobrar usan todos los pedidos (con o sin lote): es dinero real de clientes.
+  let collected = 0
+  let receivable = 0
+  let pendingPayments = 0
+  orders.value.forEach(o => {
     const paid = (o.payments || []).reduce((s, p) => s + (p.amount || 0), 0)
-    return paid < (o.total || 0)
-  }).length
+    const owed = Math.max(0, (o.total || 0) - paid)
+    collected += paid
+    receivable += owed
+    if (owed > 0) pendingPayments++
+  })
   return {
     clients: clients.value,
     products: products.value,
@@ -57,19 +64,30 @@ const stats = computed(() => {
     pendingPayments,
     totalIncome,
     totalExpenses,
+    collected,
+    receivable,
     balance: totalIncome - totalExpenses,
   }
 })
 
 const monthlyProfit = computed(() => {
   const map = {}
+  // Una lista con varios lotes suma sus ingresos una sola vez, en el mes del primer lote.
+  const countedLists = new Set()
 
-  batches.value.forEach(b => {
-    let month = b.date?.slice(0, 7)
+  const sortedBatches = [...batches.value].sort((a, b) => (a.date || '').localeCompare(b.date || ''))
+
+  sortedBatches.forEach(b => {
+    const month = b.date?.slice(0, 7)
     if (!month) return
 
-    const listOrders = producedOrders.value.filter(o => o.orderListId === b.orderListId)
-    const income = listOrders.reduce((s, o) => s + (o.total || 0), 0)
+    let income = 0
+    if (b.orderListId && !countedLists.has(b.orderListId)) {
+      countedLists.add(b.orderListId)
+      income = producedOrders.value
+        .filter(o => o.orderListId === b.orderListId)
+        .reduce((s, o) => s + (o.total || 0), 0)
+    }
     const cost = b.totalCost || 0
 
     if (!map[month]) map[month] = { income: 0, cost: 0, profit: 0 }
@@ -168,7 +186,7 @@ onUnmounted(() => {
       <p class="mt-1 text-sm text-gray-500">Resumen general de {{ auth.company?.name }}</p>
     </div>
 
-    <div class="grid grid-cols-2 gap-3 lg:grid-cols-3 lg:gap-4">
+    <div class="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
       <div class="card-row p-4">
         <p class="text-sm text-gray-500">Clientes</p>
         <p class="mt-1 font-display text-2xl font-extrabold text-gray-900">{{ stats.clients }}</p>
@@ -188,6 +206,17 @@ onUnmounted(() => {
       <div class="card-panel p-4">
         <p class="text-sm text-gray-500">Gastos</p>
         <p class="mt-1 font-display text-2xl font-extrabold text-red-600">{{ fmtNoDec(stats.totalExpenses) }}</p>
+      </div>
+      <div class="card-panel p-4">
+        <p class="text-sm text-gray-500">Cobrado</p>
+        <p class="mt-1 font-display text-2xl font-extrabold text-green-700">{{ fmtNoDec(stats.collected) }}</p>
+      </div>
+      <div class="card-panel p-4">
+        <p class="text-sm text-gray-500">Por cobrar</p>
+        <p class="mt-1 font-display text-2xl font-extrabold text-amber-700">{{ fmtNoDec(stats.receivable) }}</p>
+        <p v-if="stats.pendingPayments" class="mt-0.5 text-xs text-gray-500">
+          {{ stats.pendingPayments }} {{ stats.pendingPayments === 1 ? 'pedido pendiente' : 'pedidos pendientes' }}
+        </p>
       </div>
       <div class="rounded-2xl bg-ink p-4 shadow-sm">
         <p class="text-sm text-gray-400">Balance</p>

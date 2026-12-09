@@ -310,6 +310,7 @@ const { page, totalPages, items: pageItems } = usePagination(sortedClients)
             </button>
           </div>
         </div>
+        <p v-if="client.address" class="-mt-1 mb-3 whitespace-pre-line text-sm text-gray-600">{{ client.address }}</p>
         <div class="flex gap-2">
           <button
             v-if="client.googleMapsUrl"

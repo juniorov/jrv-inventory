@@ -33,7 +33,7 @@ All data is subcollections of `companies/{companyId}`. The `db` instance uses `p
 ```
 companies/{companyId}/
   members/{id}           name, email, status ("pending"|"active"), role, createdAt
-  clients/{id}           name, phone, googleMapsUrl, createdAt
+  clients/{id}           name, phone, address, googleMapsUrl, createdAt
   products/{id}          name, price, createdAt
   orderLists/{id}        date, notes, createdAt
   orders/{id}            orderListId, clientId, productId, quantity, unitPrice, total

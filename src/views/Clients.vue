@@ -20,7 +20,7 @@ const saving = ref(false)
 const loading = ref(true)
 const searchQuery = ref('')
 
-const form = ref({ name: '', phone: '', googleMapsUrl: '' })
+const form = ref({ name: '', phone: '', address: '', googleMapsUrl: '' })
 
 let unsubscribe
 
@@ -49,7 +49,7 @@ const filteredClients = computed(() => {
 })
 
 function resetForm() {
-  form.value = { name: '', phone: '', googleMapsUrl: '' }
+  form.value = { name: '', phone: '', address: '', googleMapsUrl: '' }
   editing.value = null
 }
 
@@ -60,7 +60,7 @@ function openCreate() {
 
 function openEdit(client) {
   editing.value = client.id
-  form.value = { name: client.name, phone: client.phone || '', googleMapsUrl: client.googleMapsUrl || '' }
+  form.value = { name: client.name, phone: client.phone || '', address: client.address || '', googleMapsUrl: client.googleMapsUrl || '' }
   showModal.value = true
 }
 
@@ -154,6 +154,7 @@ const { page, totalPages, items: pageItems } = usePagination(filteredClients, { 
               <MapPin class="h-3.5 w-3.5" />Ver ubicación
             </a>
           </div>
+          <p v-if="client.address" class="mt-1 whitespace-pre-line text-sm text-gray-500">{{ client.address }}</p>
         </div>
         <div class="flex items-center gap-2 ml-3">
           <button @click="openEdit(client)" class="rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600" aria-label="Editar">
@@ -178,6 +179,11 @@ const { page, totalPages, items: pageItems } = usePagination(filteredClients, { 
           <label class="block text-sm font-medium text-gray-700">Teléfono</label>
           <input v-model="form.phone" type="tel" placeholder="+52 555 123 4567"
             class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Dirección</label>
+          <textarea v-model="form.address" rows="3" placeholder="Ej: Casa verde de dos pisos, portón negro, 100 m norte de la pulpería"
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60"></textarea>
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">URL Google Maps</label>

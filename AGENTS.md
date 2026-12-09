@@ -35,7 +35,7 @@ companies/{companyId}/
   members/{id}           name, email, status ("pending"|"active"), role, createdAt
   clients/{id}           name, phone, address, googleMapsUrl, createdAt
   products/{id}          name, price, createdAt
-  orderLists/{id}        date, notes, createdAt
+  orderLists/{id}        date, notes, goal, produced, createdAt
   orders/{id}            orderListId, clientId, productId, quantity, unitPrice, total
                          payments: [{ method, amount, date, createdAt }]
   batches/{id}           date, orderListId, totalCost, spends: [{ concept, amount }], notes, createdAt

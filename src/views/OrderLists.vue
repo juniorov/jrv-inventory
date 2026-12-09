@@ -24,7 +24,7 @@ const deletingId = ref(null)
 const saving = ref(false)
 const loading = ref(true)
 
-const form = ref({ date: new Date().toISOString().split('T')[0], notes: '', goal: '' })
+const form = ref({ date: new Date().toISOString().split('T')[0], notes: '', goal: '', produced: '' })
 
 // Listas sin lote: sus pedidos no cuentan como ingreso en el Dashboard.
 const listsWithBatch = computed(() => new Set(batches.value.map(b => b.orderListId).filter(Boolean)))
@@ -33,7 +33,17 @@ function hasBatch(listId) {
 }
 const listsWithoutBatch = computed(() => lists.value.filter(l => !hasBatch(l.id)))
 const filter = ref('all')
-const filteredLists = computed(() => filter.value === 'nobatch' ? listsWithoutBatch.value : lists.value)
+const listsWithPending = computed(() => lists.value.filter(l => listHasPending(l.id)))
+const filteredLists = computed(() => {
+  if (filter.value === 'nobatch') return listsWithoutBatch.value
+  if (filter.value === 'pending') return listsWithPending.value
+  return lists.value
+})
+const filterOptions = computed(() => [
+  { key: 'all', label: 'Todas', count: lists.value.length },
+  { key: 'pending', label: 'Pendientes de pago', count: listsWithPending.value.length },
+  { key: 'nobatch', label: 'Sin lote', count: listsWithoutBatch.value.length },
+].filter(opt => opt.key === 'all' || opt.count > 0 || filter.value === opt.key))
 
 // Paginación (regla del proyecto: 5 registros por página)
 const { page, totalPages, items: paginatedLists } = usePagination(filteredLists, { resetOn: [filter] })
@@ -83,7 +93,7 @@ function totalUnits(listId) {
 }
 
 function resetForm() {
-  form.value = { date: new Date().toISOString().split('T')[0], notes: '', goal: '' }
+  form.value = { date: new Date().toISOString().split('T')[0], notes: '', goal: '', produced: '' }
   editing.value = null
 }
 
@@ -94,7 +104,7 @@ function openCreate() {
 
 function openEdit(list) {
   editing.value = list.id
-  form.value = { date: list.date || new Date().toISOString().split('T')[0], notes: list.notes || '', goal: list.goal ?? '' }
+  form.value = { date: list.date || new Date().toISOString().split('T')[0], notes: list.notes || '', goal: list.goal ?? '', produced: list.produced ?? '' }
   showModal.value = true
 }
 
@@ -106,6 +116,7 @@ async function save() {
       date: form.value.date,
       notes: form.value.notes,
       goal: form.value.goal ? Number(form.value.goal) : null,
+      produced: form.value.produced === '' || form.value.produced == null ? null : Number(form.value.produced),
     }
     if (editing.value) {
       await updateDocument(auth.companyId, 'orderLists', editing.value, data)
@@ -160,9 +171,9 @@ async function toggleArchive(list) {
     />
 
     <div v-else class="space-y-3">
-      <div v-if="listsWithoutBatch.length" class="flex flex-wrap items-center gap-2">
+      <div v-if="filterOptions.length > 1" class="flex flex-wrap items-center gap-2">
         <button
-          v-for="opt in [{ key: 'all', label: 'Todas', count: lists.length }, { key: 'nobatch', label: 'Sin lote', count: listsWithoutBatch.length }]"
+          v-for="opt in filterOptions"
           :key="opt.key"
           @click="filter = opt.key"
           :class="[
@@ -226,6 +237,11 @@ async function toggleArchive(list) {
               <span v-else class="text-emerald-600">· Meta alcanzada</span>
             </template>
           </p>
+          <p v-if="list.produced != null" class="mt-1 text-xs text-gray-500">
+            Producidas: {{ list.produced }} uds
+            <span v-if="list.produced > totalUnits(list.id)" class="text-sky-600">· Sobraron {{ list.produced - totalUnits(list.id) }}</span>
+            <span v-else-if="list.produced < totalUnits(list.id)" class="text-red-600">· Faltaron {{ totalUnits(list.id) - list.produced }}</span>
+          </p>
           <p class="mt-1 text-xs text-gray-400">
             {{ list.createdAt ? timestampToDate(list.createdAt) : '' }}
           </p>
@@ -270,6 +286,12 @@ async function toggleArchive(list) {
           <label class="block text-sm font-medium text-gray-700">Meta de ventas (unidades, opcional)</label>
           <input v-model.number="form.goal" type="number" step="1" min="0" placeholder="Ej: 100"
             class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Total producido (unidades, opcional)</label>
+          <input v-model.number="form.produced" type="number" step="1" min="0" placeholder="Ej: 82"
+            class="mt-1 block w-full rounded-xl border border-gray-300 px-4 py-3 text-sm focus:border-ink focus:ring-2 focus:ring-brand/60" />
+          <p class="mt-1 text-xs text-gray-500">Lo que realmente salió de la producción, para el historial.</p>
         </div>
         <div class="flex gap-3 pt-2">
           <button type="button" @click="showModal = false"

@@ -402,6 +402,12 @@ const { page, totalPages, items: pageItems } = usePagination(filteredOrders, { r
             ¡Meta de {{ orderList.goal }} uds alcanzada! ({{ totalUnitsSold - orderList.goal }} de más)
           </span>
         </div>
+        <div v-if="orderList?.produced != null" class="mb-3 text-sm text-gray-600">
+          Producidas: {{ orderList.produced }} uds
+          <span v-if="orderList.produced > totalUnitsSold" class="text-sky-600">· Sobraron {{ orderList.produced - totalUnitsSold }}</span>
+          <span v-else-if="orderList.produced < totalUnitsSold" class="text-red-600">· Faltaron {{ totalUnitsSold - orderList.produced }}</span>
+          <span v-else class="text-emerald-600">· Todo vendido</span>
+        </div>
         <div class="divide-y divide-gray-100 text-sm">
           <div v-for="p in productsSummary" :key="p.name" class="flex items-center justify-between py-1.5">
             <span class="text-gray-700">{{ p.name }}</span>

@@ -5,7 +5,9 @@ import { usePagination } from '../composables/usePagination'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { subscribeToCollection, createDocument, updateDocument, deleteDocument, timestampToDate } from '../utils/helpers'
+import { subscribeToCollection, createDocument, updateDocument, deleteDocument, getDocRef, timestampToDate } from '../utils/helpers'
+import { writeBatch } from 'firebase/firestore'
+import { db } from '../firebase/index'
 import PageHeader from '../components/PageHeader.vue'
 import Modal from '../components/Modal.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -135,10 +137,34 @@ function confirmDelete(id) {
   showDelete.value = true
 }
 
+const deleting = ref(false)
+const deletingOrders = computed(() => orders.value.filter(o => o.orderListId === deletingId.value))
+const deleteMessage = computed(() => {
+  const n = deletingOrders.value.length
+  if (!n) return 'Esta lista no tiene pedidos. Esta acción no se puede deshacer.'
+  const pending = pendingCount(deletingId.value)
+  let msg = `Se borrarán también ${n} pedido${n !== 1 ? 's' : ''} de esta lista, con sus pagos registrados.`
+  if (pending) msg += ` ${pending} todavía ${pending !== 1 ? 'tienen' : 'tiene'} pago pendiente.`
+  return msg + ' Esta acción no se puede deshacer.'
+})
+
 async function remove() {
-  await deleteDocument(auth.companyId, 'orderLists', deletingId.value)
-  showDelete.value = false
-  deletingId.value = null
+  deleting.value = true
+  try {
+    // Borra los pedidos de la lista para que no queden huérfanos
+    // (si no, siguen contando en el estado de pago de los grupos de entrega).
+    const refs = deletingOrders.value.map(o => getDocRef(auth.companyId, 'orders', o.id))
+    for (let i = 0; i < refs.length; i += 450) {
+      const batch = writeBatch(db)
+      refs.slice(i, i + 450).forEach(ref => batch.delete(ref))
+      await batch.commit()
+    }
+    await deleteDocument(auth.companyId, 'orderLists', deletingId.value)
+    showDelete.value = false
+    deletingId.value = null
+  } finally {
+    deleting.value = false
+  }
 }
 
 async function toggleArchive(list) {
@@ -222,7 +248,7 @@ async function toggleArchive(list) {
             </span>
             <span
               v-else
-              class="inline-block shrink-0 rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-medium text-emerald-700"
+              class="inline-block shrink-0 rounded-full bg-green-100 px-2 py-0.5 text-xs font-medium text-green-700"
             >
               Pagado
             </span>
@@ -309,7 +335,8 @@ async function toggleArchive(list) {
     <DeleteConfirm
       :open="showDelete"
       title="¿Eliminar lista?"
-      message="Esta lista y todos sus pedidos serán eliminados."
+      :message="deleteMessage"
+      :loading="deleting"
       @close="showDelete = false"
       @confirm="remove"
     />

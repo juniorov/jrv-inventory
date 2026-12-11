@@ -39,8 +39,8 @@ companies/{companyId}/
   orders/{id}            orderListId, clientId, productId, quantity, unitPrice, total
                          payments: [{ method, amount, date, createdAt }]
   batches/{id}           date, orderListId, totalCost, spends: [{ concept, amount }], notes, createdAt
-  payments/{id}          clientId, orderId, amount, method, date, notes, createdAt
-  deliveryGroups/{id}    name, clientIds: string[]
+  payments/{id}          clientId, orderId, orderListId, amount, method, date, notes, createdAt
+  deliveryGroups/{id}    name, orderListId, clientIds: string[], deliveredClientIds, order
 ```
 
 Root collections: `companies/{id}`, `companyMembers/{id}`, `invitations/{token}`.

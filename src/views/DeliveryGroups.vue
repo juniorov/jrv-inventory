@@ -42,11 +42,23 @@ function rebuildVisibleGroups() {
 
 watch([sortedGroups, orderLists], rebuildVisibleGroups, { deep: true })
 
-const activeOrderListOptions = computed(() =>
-  orderLists.value
-    .filter(l => !l.archived)
-    .map(l => ({ id: l.id, label: l.date || 'Sin fecha' }))
-)
+// Lunes de la semana actual (hora local) en formato YYYY-MM-DD
+function currentWeekMonday() {
+  const d = new Date()
+  const diff = (d.getDay() + 6) % 7 // lunes = 0 ... domingo = 6
+  d.setDate(d.getDate() - diff)
+  const pad = (n) => String(n).padStart(2, '0')
+  return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+}
+
+// Solo listas de esta semana en adelante (desde el lunes), sin archivar
+const activeOrderListOptions = computed(() => {
+  const monday = currentWeekMonday()
+  return orderLists.value
+    .filter(l => !l.archived && l.date && l.date >= monday)
+    .sort((a, b) => a.date.localeCompare(b.date))
+    .map(l => ({ id: l.id, label: l.notes ? `${l.date} · ${l.notes}` : l.date }))
+})
 
 let unsubGroups, unsubClients, unsubOrderLists
 
@@ -84,19 +96,19 @@ function getOrderListLabel(id) {
 }
 
 function openCreate() {
-  createForm.value = { name: '', orderListId: null }
+  createForm.value = { name: '', orderListId: activeOrderListOptions.value.length === 1 ? activeOrderListOptions.value[0].id : null }
   showCreate.value = true
 }
 
 async function createGroup() {
-  if (!createForm.value.name.trim()) return
+  if (!createForm.value.name.trim() || !createForm.value.orderListId) return
   saving.value = true
   try {
     await createDocument(auth.companyId, 'deliveryGroups', {
       name: createForm.value.name.trim(),
       clientIds: [],
       order: sortedGroups.value.length,
-      orderListId: createForm.value.orderListId || null,
+      orderListId: createForm.value.orderListId,
     })
     showCreate.value = false
   } finally {
@@ -218,14 +230,20 @@ const { page, totalPages, items: pageItems } = usePagination(visibleGroups)
           v-model="createForm.orderListId"
           :options="activeOrderListOptions"
           placeholder="Buscar lista de pedidos..."
-          label="Lista de pedidos (opcional)"
+          label="Lista de pedidos *"
         />
+        <p v-if="!activeOrderListOptions.length" class="-mt-2 text-sm text-amber-600">
+          No hay listas de pedidos de esta semana. Crea una primero en Listas de pedidos.
+        </p>
+        <p v-else class="-mt-2 text-xs text-gray-500">
+          Solo se muestran listas desde el lunes de esta semana. Los pagos del grupo se registran en esta lista.
+        </p>
         <div class="flex gap-3 pt-2">
           <button type="button" @click="showCreate = false"
             class="flex-1 rounded-xl border border-gray-300 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
             Cancelar
           </button>
-          <button type="submit" :disabled="saving || !createForm.name.trim()"
+          <button type="submit" :disabled="saving || !createForm.name.trim() || !createForm.orderListId"
             class="flex-1 rounded-xl bg-ink px-4 py-2.5 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50">
             {{ saving ? 'Guardando...' : 'Crear' }}
           </button>

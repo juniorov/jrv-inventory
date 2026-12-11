@@ -22,6 +22,7 @@ const router = useRouter()
 const groupId = route.params.id
 
 const group = ref(null)
+const orderList = ref(null)
 const clients = ref([])
 const orders = ref([])
 const loading = ref(true)
@@ -52,6 +53,10 @@ onMounted(async () => {
   const snap = await getDoc(doc(db, `companies/${auth.companyId}/deliveryGroups`, groupId))
   if (snap.exists()) {
     group.value = { id: snap.id, ...snap.data() }
+    if (group.value.orderListId) {
+      const listSnap = await getDoc(doc(db, `companies/${auth.companyId}/orderLists`, group.value.orderListId))
+      if (listSnap.exists()) orderList.value = { id: listSnap.id, ...listSnap.data() }
+    }
   } else {
     router.push('/delivery-groups')
     return
@@ -72,8 +77,12 @@ onUnmounted(() => {
   unsubOrders?.()
 })
 
+// Si el grupo está enlazado a una lista, solo cuentan los pedidos de esa lista.
+// Grupos viejos sin lista siguen sumando todos los pedidos del cliente.
 function getClientOrders(clientId) {
-  return orders.value.filter(o => o.clientId === clientId)
+  return orders.value.filter(o =>
+    o.clientId === clientId && (!group.value?.orderListId || o.orderListId === group.value.orderListId)
+  )
 }
 
 const clientOptions = computed(() => {
@@ -117,9 +126,9 @@ function statusLabel(status) {
 function statusClass(status) {
   return {
     'sin-pedidos': 'bg-gray-100 text-gray-500',
-    pendiente: 'bg-gray-100 text-gray-600',
+    pendiente: 'bg-red-100 text-red-700',
     parcial: 'bg-amber-100 text-amber-700',
-    pagado: 'bg-emerald-100 text-emerald-700',
+    pagado: 'bg-green-100 text-green-700',
   }[status]
 }
 
@@ -165,6 +174,7 @@ async function savePayment() {
       amount: Number(payForm.value.amount),
       method: payForm.value.method,
       date: paymentRecord.date,
+      orderListId: group.value?.orderListId || null,
       notes: `Pago desde grupo de entrega ${group.value?.name || ''}`,
       createdAt: new Date().toISOString(),
     })
@@ -244,7 +254,14 @@ const { page, totalPages, items: pageItems } = usePagination(sortedClients)
         Volver a grupos
       </button>
       <div v-if="group" class="flex items-center justify-between">
-        <h1 class="font-display text-2xl font-extrabold text-gray-900">{{ group.name }}</h1>
+        <div class="min-w-0">
+          <h1 class="font-display text-2xl font-extrabold text-gray-900">{{ group.name }}</h1>
+          <button
+            v-if="orderList"
+            @click="router.push(`/order-lists/${orderList.id}`)"
+            class="mt-1 text-sm text-gray-500 hover:underline"
+          >Lista de pedidos: {{ orderList.date }}</button>
+        </div>
         <button
           @click="showAddClient = true"
           class="inline-flex items-center gap-2 self-start rounded-xl bg-ink px-5 py-2.5 text-sm font-medium text-white shadow-sm hover:bg-gray-800 active:scale-[0.97]"
@@ -254,6 +271,10 @@ const { page, totalPages, items: pageItems } = usePagination(sortedClients)
         </button>
       </div>
     </div>
+
+    <p v-if="group && !group.orderListId" class="mb-4 rounded-xl bg-amber-50 px-4 py-3 text-sm text-amber-700">
+      Este grupo no está enlazado a una lista de pedidos: el estado y los pagos usan todos los pedidos del cliente.
+    </p>
 
     <div v-if="loading" class="space-y-3">
       <div v-for="i in 3" :key="i" class="h-20 animate-pulse rounded-xl bg-gray-100"></div>

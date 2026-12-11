@@ -1,7 +1,7 @@
 // Formato del archivo de respaldo (Configuración → Respaldo de datos).
 // Sin dependencias de Firebase: lo usan tanto la descarga como la importación.
 
-export const BACKUP_FORMAT = 'jrv-inventory-backup'
+export const BACKUP_FORMAT = 'antojitos-caseros-backup'
 export const BACKUP_VERSION = 1
 
 // Subcolecciones de companies/{companyId} que se respaldan

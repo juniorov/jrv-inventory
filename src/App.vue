@@ -68,7 +68,7 @@ onBeforeUnmount(() => {
           <img :src="logoMark" alt="" class="h-full w-full object-contain" />
         </div>
         <div class="min-w-0 flex-1">
-          <p class="text-sm font-semibold leading-tight text-gray-900">Instalar Control de Inventario</p>
+          <p class="text-sm font-semibold leading-tight text-gray-900">Instalar Antojitos Caseros</p>
           <p class="mt-0.5 text-xs text-gray-500">Acceso rápido desde tu pantalla de inicio</p>
         </div>
         <div class="flex shrink-0 items-center gap-2">

@@ -2,7 +2,9 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { updateDocument } from '../utils/helpers'
+import { doc, updateDoc } from 'firebase/firestore'
+import { db } from '../firebase/index'
+import OrphanOrders from '../components/OrphanOrders.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -14,12 +16,12 @@ const form = ref({
 })
 
 async function save() {
-  if (!form.name.trim()) return
+  if (!form.value.name.trim()) return
   saving.value = true
   message.value = ''
   try {
-    await updateDocument(null, 'companies', auth.companyId, { name: form.name.trim() })
-    auth.company.name = form.name.trim()
+    await updateDoc(doc(db, 'companies', auth.companyId), { name: form.value.name.trim() })
+    auth.company.name = form.value.name.trim()
     message.value = 'Guardado correctamente'
   } catch (e) {
     message.value = 'Error al guardar'
@@ -64,6 +66,8 @@ async function save() {
           </button>
         </div>
       </div>
+
+      <OrphanOrders />
     </div>
   </div>
 </template>

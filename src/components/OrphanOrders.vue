@@ -1,123 +1,173 @@
 <script setup>
-// Temporal: limpia pedidos que quedaron de listas borradas antes de que
-// borrar una lista también borrara sus pedidos. Se puede quitar cuando ya no haya.
+// Pedidos que quedaron de listas borradas por completo (antes del borrado lógico).
+// Se agrupan por la lista a la que pertenecían y se puede recrear esa lista con
+// el mismo id, así sus pedidos, pagos y lotes vuelven a quedar enlazados.
 import { ref, computed, onMounted, onUnmounted } from 'vue'
-import { writeBatch } from 'firebase/firestore'
+import { doc, getDoc, setDoc, writeBatch, collection, serverTimestamp } from 'firebase/firestore'
 import { db } from '../firebase/index'
 import { useAuthStore } from '../stores/auth'
-import { subscribeToCollection, getDocRef, formatCurrency } from '../utils/helpers'
+import { subscribeToCollection, formatCurrency } from '../utils/helpers'
 import { usePagination } from '../composables/usePagination'
 import Pagination from './Pagination.vue'
-import DeleteConfirm from './DeleteConfirm.vue'
 
 const auth = useAuthStore()
 const orders = ref([])
 const orderLists = ref([])
+const batches = ref([])
+const payments = ref([])
 const clients = ref([])
-const products = ref([])
-const loaded = ref({ orders: false, orderLists: false })
-const showDelete = ref(false)
-const deleting = ref(false)
+const loaded = ref({ orders: false, orderLists: false, batches: false, payments: false })
 
 const unsubs = []
+function sub(name, target, key) {
+  unsubs.push(subscribeToCollection(auth.companyId, name, (items) => {
+    target.value = items
+    if (key) loaded.value[key] = true
+  }))
+}
 onMounted(() => {
-  unsubs.push(subscribeToCollection(auth.companyId, 'orders', (items) => { orders.value = items; loaded.value.orders = true }))
-  unsubs.push(subscribeToCollection(auth.companyId, 'orderLists', (items) => { orderLists.value = items; loaded.value.orderLists = true }))
-  unsubs.push(subscribeToCollection(auth.companyId, 'clients', (items) => { clients.value = items }))
-  unsubs.push(subscribeToCollection(auth.companyId, 'products', (items) => { products.value = items }))
+  sub('orders', orders, 'orders')
+  sub('orderLists', orderLists, 'orderLists')
+  sub('batches', batches, 'batches')
+  sub('payments', payments, 'payments')
+  sub('clients', clients)
 })
 onUnmounted(() => unsubs.forEach(u => u?.()))
 
-// Esperar ambas colecciones: si no, todos los pedidos parecerían huérfanos un instante
-const ready = computed(() => loaded.value.orders && loaded.value.orderLists)
+// Esperar a que todo cargue: si no, todos los pedidos parecerían huérfanos un instante
+const ready = computed(() => Object.values(loaded.value).every(Boolean))
 
-const orphans = computed(() => {
-  if (!ready.value) return []
-  const listIds = new Set(orderLists.value.map(l => l.id))
-  return orders.value.filter(o => !o.orderListId || !listIds.has(o.orderListId))
-})
-
-function paid(order) {
+function paidOf(order) {
   return (order.payments || []).reduce((s, p) => s + (p.amount || 0), 0)
 }
-function status(order) {
-  const p = paid(order)
-  if (p <= 0) return 'pendiente'
-  if (p >= (order.total || 0)) return 'pagado'
-  return 'parcial'
-}
-const statusLabel = { pendiente: 'Pendiente', parcial: 'Parcial', pagado: 'Pagado' }
-const statusClass = {
-  pendiente: 'bg-red-100 text-red-700',
-  parcial: 'bg-amber-100 text-amber-700',
-  pagado: 'bg-green-100 text-green-700',
+function toIsoDay(v) {
+  if (!v) return null
+  const d = typeof v.toDate === 'function' ? v.toDate() : new Date(v)
+  return isNaN(d) ? null : d.toISOString().slice(0, 10)
 }
 const clientName = (id) => clients.value.find(c => c.id === id)?.name || 'Cliente eliminado'
-const productName = (id) => products.value.find(p => p.id === id)?.name || 'Producto eliminado'
 
-const pendingCount = computed(() => orphans.value.filter(o => status(o) !== 'pagado').length)
-const deleteMessage = computed(() => {
-  const n = orphans.value.length
-  let msg = `Se borrarán ${n} pedido${n !== 1 ? 's' : ''} que no pertenece${n !== 1 ? 'n' : ''} a ninguna lista, con sus pagos registrados.`
-  if (pendingCount.value) msg += ` ${pendingCount.value} todavía ${pendingCount.value !== 1 ? 'tienen' : 'tiene'} saldo pendiente.`
-  return msg + ' Esta acción no se puede deshacer.'
+// Fecha aproximada de la lista perdida, de la fuente más confiable a la menos
+function guessDate(listId, groupOrders) {
+  const batch = listId && batches.value.find(b => b.orderListId === listId && b.date)
+  if (batch) return { date: batch.date, source: 'según su lote' }
+  const orderIds = new Set(groupOrders.map(o => o.id))
+  for (const p of payments.value) {
+    const m = orderIds.has(p.orderId) && /lista (\d{4}-\d{2}-\d{2})/.exec(p.notes || '')
+    if (m) return { date: m[1], source: 'según sus pagos' }
+  }
+  const days = groupOrders.map(o => toIsoDay(o.createdAt)).filter(Boolean).sort()
+  if (days.length) return { date: days[0], source: 'según la fecha de los pedidos' }
+  return { date: '', source: null }
+}
+
+const groups = computed(() => {
+  if (!ready.value) return []
+  const listIds = new Set(orderLists.value.map(l => l.id))
+  const map = {}
+  orders.value
+    .filter(o => !o.orderListId || !listIds.has(o.orderListId))
+    .forEach(o => { (map[o.orderListId || ''] ??= []).push(o) })
+  return Object.entries(map).map(([listId, groupOrders]) => {
+    const total = groupOrders.reduce((s, o) => s + (o.total || 0), 0)
+    const paid = groupOrders.reduce((s, o) => s + paidOf(o), 0)
+    const names = [...new Set(groupOrders.map(o => clientName(o.clientId)))]
+    return {
+      key: listId || '__none__',
+      listId: listId || null,
+      orders: groupOrders,
+      total,
+      paid,
+      pending: Math.max(0, total - paid),
+      units: groupOrders.reduce((s, o) => s + (o.quantity || 0), 0),
+      names,
+      hasBatch: !!listId && batches.value.some(b => b.orderListId === listId),
+      ...guessDate(listId, groupOrders),
+    }
+  }).sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 })
 
-async function removeAll() {
-  deleting.value = true
+// Fecha editable por grupo antes de recuperar
+const dates = ref({})
+const dateFor = (g) => dates.value[g.key] ?? g.date
+const recovering = ref(null)
+const recovered = ref('')
+const error = ref('')
+
+async function recover(g) {
+  const date = dateFor(g)
+  if (!date) return
+  recovering.value = g.key
+  error.value = ''
   try {
-    const refs = orphans.value.map(o => getDocRef(auth.companyId, 'orders', o.id))
-    for (let i = 0; i < refs.length; i += 450) {
+    const data = { date, notes: 'Lista recuperada', recovered: true, createdAt: serverTimestamp() }
+    if (g.listId) {
+      // Mismo id: los pedidos y el lote vuelven a apuntar a esta lista sin tocarlos
+      const ref = doc(db, `companies/${auth.companyId}/orderLists`, g.listId)
+      if ((await getDoc(ref)).exists()) return
+      await setDoc(ref, data)
+    } else {
+      // Pedidos sin ninguna lista: lista nueva y se le asignan
+      const ref = doc(collection(db, `companies/${auth.companyId}/orderLists`))
       const batch = writeBatch(db)
-      refs.slice(i, i + 450).forEach(ref => batch.delete(ref))
+      batch.set(ref, data)
+      g.orders.forEach(o => batch.update(doc(db, `companies/${auth.companyId}/orders`, o.id), { orderListId: ref.id }))
       await batch.commit()
     }
-    showDelete.value = false
+    recovered.value = `Lista del ${date} recuperada: ya aparece en Listas de pedidos.`
+  } catch {
+    error.value = 'No se pudo recuperar la lista. Revisa tu conexión e intenta de nuevo.'
   } finally {
-    deleting.value = false
+    recovering.value = null
   }
 }
 
-const { page, totalPages, items: pageItems } = usePagination(orphans)
+const { page, totalPages, items: pageItems } = usePagination(groups)
 </script>
 
 <template>
   <div class="card-panel p-6">
     <h2 class="mb-1 text-lg font-semibold text-gray-900">Pedidos sin lista</h2>
     <p class="mb-4 text-sm text-gray-500">
-      Pedidos que quedaron de listas de pedidos ya borradas. No se ven en ninguna lista, pero pueden afectar el estado de pago de un cliente.
+      Pedidos de listas que se borraron por completo. Se agrupan por la lista a la que pertenecían: al recuperarla vuelve a aparecer en Listas de pedidos con sus pedidos, pagos y lote.
     </p>
 
     <div v-if="!ready" class="h-16 animate-pulse rounded-xl bg-gray-100"></div>
 
-    <p v-else-if="!orphans.length" class="text-sm font-medium text-green-700">No hay pedidos sin lista ✓</p>
+    <p v-else-if="!groups.length" class="text-sm font-medium text-green-700">No hay pedidos sin lista ✓</p>
 
     <div v-else class="space-y-3">
-      <div v-for="order in pageItems" :key="order.id" class="rounded-xl border border-gray-200 px-4 py-3 text-sm">
-        <div class="flex items-center justify-between gap-2">
-          <span class="font-semibold text-gray-900">{{ clientName(order.clientId) }}</span>
-          <span class="rounded-full px-2.5 py-0.5 text-xs font-medium" :class="statusClass[status(order)]">
-            {{ statusLabel[status(order)] }}
+      <p v-if="recovered" class="text-sm font-medium text-green-700">{{ recovered }}</p>
+      <p v-if="error" class="text-sm text-red-600">{{ error }}</p>
+
+      <div v-for="g in pageItems" :key="g.key" class="rounded-xl border border-gray-200 px-4 py-3 text-sm">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <span class="font-semibold text-gray-900">
+            {{ g.listId ? 'Lista borrada' : 'Pedidos sin ninguna lista' }}
+            <span v-if="g.date" class="font-normal text-gray-500">· {{ g.date }} <span class="text-xs">({{ g.source }})</span></span>
           </span>
+          <span v-if="g.hasBatch" class="rounded-full bg-gray-100 px-2 py-0.5 text-xs font-medium text-gray-700">Tiene lote</span>
         </div>
-        <p class="mt-1 text-gray-500">
-          {{ order.quantity }} × {{ productName(order.productId) }} · Total {{ formatCurrency(order.total || 0) }} · Pagado {{ formatCurrency(paid(order)) }}
+        <p class="mt-1 text-gray-600">
+          {{ g.orders.length }} pedido{{ g.orders.length !== 1 ? 's' : '' }} · {{ g.units }} uds ·
+          Vendido {{ formatCurrency(g.total) }} · Cobrado {{ formatCurrency(g.paid) }}
+          <span v-if="g.pending" class="text-red-700">· Pendiente {{ formatCurrency(g.pending) }}</span>
         </p>
+        <p class="mt-1 truncate text-xs text-gray-500">{{ g.names.join(', ') }}</p>
+
+        <div class="mt-3 flex flex-wrap items-end gap-2">
+          <label class="text-xs text-gray-500">
+            Fecha de la lista
+            <input type="date" :value="dateFor(g)" @input="dates[g.key] = $event.target.value"
+              class="mt-0.5 block rounded-lg border border-gray-300 px-3 py-1.5 text-sm text-gray-900" />
+          </label>
+          <button @click="recover(g)" :disabled="!dateFor(g) || recovering === g.key"
+            class="rounded-lg bg-ink px-4 py-2 text-sm font-medium text-white hover:bg-gray-800 disabled:opacity-50">
+            {{ recovering === g.key ? 'Recuperando...' : 'Recuperar lista' }}
+          </button>
+        </div>
       </div>
       <Pagination v-model:page="page" :total-pages="totalPages" />
-      <button @click="showDelete = true"
-        class="w-full rounded-xl bg-red-600 px-5 py-2.5 text-sm font-medium text-white hover:bg-red-700">
-        Borrar estos {{ orphans.length }} pedido{{ orphans.length !== 1 ? 's' : '' }}
-      </button>
     </div>
-
-    <DeleteConfirm
-      :open="showDelete"
-      title="¿Borrar pedidos sin lista?"
-      :message="deleteMessage"
-      :loading="deleting"
-      @close="showDelete = false"
-      @confirm="removeAll"
-    />
   </div>
 </template>

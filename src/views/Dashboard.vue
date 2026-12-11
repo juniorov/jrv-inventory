@@ -2,6 +2,8 @@
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useAuthStore } from '../stores/auth'
 import { subscribeToCollection, formatCurrency } from '../utils/helpers'
+import { usePagination } from '../composables/usePagination'
+import Pagination from '../components/Pagination.vue'
 import { Bar } from 'vue-chartjs'
 import {
   Chart as ChartJS,
@@ -35,36 +37,70 @@ const clientMap = computed(() => {
   return map
 })
 
-const batchOrderListIds = computed(() =>
-  new Set(batches.value.filter(b => b.orderListId).map(b => b.orderListId))
-)
+// Solo cuentan los pedidos y lotes de listas vigentes. Las listas eliminadas
+// (borrado lógico) y las borradas por completo antes (pedidos sin lista) no
+// afectan el dinero: ni cobrado, ni por cobrar, ni gastos.
+const activeListIds = computed(() => new Set(orderLists.value.filter(l => !l.deleted).map(l => l.id)))
+const activeOrders = computed(() => orders.value.filter(o => activeListIds.value.has(o.orderListId)))
+// Los lotes que nunca tuvieron lista siguen contando como gasto
+const activeBatches = computed(() => batches.value.filter(b => !b.orderListId || activeListIds.value.has(b.orderListId)))
 
-const producedOrders = computed(() =>
-  orders.value.filter(o => batchOrderListIds.value.has(o.orderListId))
-)
+function paidOf(order) {
+  return (order.payments || []).reduce((s, p) => s + (p.amount || 0), 0)
+}
+
+// Ganancia por lista: lo cobrado en sus pedidos menos lo gastado en sus lotes.
+// El mes de cada lista es su fecha.
+const listSummaries = computed(() => {
+  const map = {}
+  const entry = (listId) => (map[listId] ??= { id: listId, collected: 0, receivable: 0, cost: 0 })
+
+  activeOrders.value.forEach(o => {
+    const e = entry(o.orderListId)
+    const paid = paidOf(o)
+    e.collected += paid
+    e.receivable += Math.max(0, (o.total || 0) - paid)
+  })
+
+  const unlinkedBatches = []
+  activeBatches.value.forEach(b => {
+    if (!b.orderListId) { unlinkedBatches.push(b); return }
+    const e = entry(b.orderListId)
+    e.cost += b.totalCost || 0
+  })
+
+  const listById = Object.fromEntries(orderLists.value.map(l => [l.id, l]))
+  const rows = Object.values(map).map(e => {
+    const list = listById[e.id]
+    return {
+      ...e,
+      date: list.date || null,
+      label: list.notes ? `${list.date} · ${list.notes}` : list.date,
+      profit: e.collected - e.cost,
+    }
+  })
+  // Lotes sin lista: solo gasto, en la fecha del lote
+  unlinkedBatches.forEach(b => rows.push({
+    id: `batch-${b.id}`, date: b.date || null, label: `Lote sin lista${b.date ? ` (${b.date})` : ''}`,
+    collected: 0, receivable: 0, cost: b.totalCost || 0, profit: -(b.totalCost || 0),
+  }))
+  return rows
+    .filter(r => r.collected || r.cost || r.receivable)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+})
 
 const stats = computed(() => {
-  const totalIncome = producedOrders.value.reduce((s, o) => s + (o.total || 0), 0)
-  const totalExpenses = batches.value.reduce((s, b) => s + (b.totalCost || 0), 0)
-  // Cobrado / Por cobrar usan todos los pedidos (con o sin lote): es dinero real de clientes.
-  let collected = 0
-  let receivable = 0
-  let pendingPayments = 0
-  orders.value.forEach(o => {
-    const paid = (o.payments || []).reduce((s, p) => s + (p.amount || 0), 0)
-    const owed = Math.max(0, (o.total || 0) - paid)
-    collected += paid
-    receivable += owed
-    if (owed > 0) pendingPayments++
-  })
+  const totalIncome = listSummaries.value.reduce((s, r) => s + r.collected, 0)
+  const totalExpenses = listSummaries.value.reduce((s, r) => s + r.cost, 0)
+  const receivable = listSummaries.value.reduce((s, r) => s + r.receivable, 0)
+  const pendingPayments = activeOrders.value.filter(o => paidOf(o) < (o.total || 0)).length
   return {
     clients: clients.value,
     products: products.value,
-    orders: orders.value.length,
+    orders: activeOrders.value.length,
     pendingPayments,
     totalIncome,
     totalExpenses,
-    collected,
     receivable,
     balance: totalIncome - totalExpenses,
   }
@@ -72,38 +108,26 @@ const stats = computed(() => {
 
 const monthlyProfit = computed(() => {
   const map = {}
-  // Una lista con varios lotes suma sus ingresos una sola vez, en el mes del primer lote.
-  const countedLists = new Set()
-
-  const sortedBatches = [...batches.value].sort((a, b) => (a.date || '').localeCompare(b.date || ''))
-
-  sortedBatches.forEach(b => {
-    const month = b.date?.slice(0, 7)
+  listSummaries.value.forEach(r => {
+    const month = r.date?.slice(0, 7)
     if (!month) return
-
-    let income = 0
-    if (b.orderListId && !countedLists.has(b.orderListId)) {
-      countedLists.add(b.orderListId)
-      income = producedOrders.value
-        .filter(o => o.orderListId === b.orderListId)
-        .reduce((s, o) => s + (o.total || 0), 0)
-    }
-    const cost = b.totalCost || 0
-
     if (!map[month]) map[month] = { income: 0, cost: 0, profit: 0 }
-    map[month].income += income
-    map[month].cost += cost
-    map[month].profit += income - cost
+    map[month].income += r.collected
+    map[month].cost += r.cost
+    map[month].profit += r.profit
   })
 
   return Object.entries(map)
     .sort(([a], [b]) => a.localeCompare(b))
     .map(([month, data]) => ({
       month,
-      label: new Date(month + '-01').toLocaleDateString('es', { month: 'short', year: '2-digit' }),
+      label: new Date(month + '-01T12:00').toLocaleDateString('es', { month: 'short', year: '2-digit' }),
       ...data,
     }))
 })
+
+// Paginación (regla del proyecto: 5 registros por página)
+const { page: listPage, totalPages: listTotalPages, items: listPageItems } = usePagination(listSummaries)
 
 const chartData = computed(() => ({
   labels: monthlyProfit.value.map(m => m.label),
@@ -121,7 +145,7 @@ const chartData = computed(() => ({
 
 const topClients = computed(() => {
   const map = {}
-  orders.value.forEach(o => {
+  activeOrders.value.forEach(o => {
     if (!o.clientId) return
     if (!map[o.clientId]) map[o.clientId] = { id: o.clientId, quantity: 0, total: 0, orders: 0 }
     map[o.clientId].quantity += o.quantity || 0
@@ -200,16 +224,12 @@ onUnmounted(() => {
         <p class="mt-1 font-display text-2xl font-extrabold text-gray-900">{{ stats.orders }}</p>
       </div>
       <div class="card-panel p-4">
-        <p class="text-sm text-gray-500">Ingresos</p>
+        <p class="text-sm text-gray-500">Ingresos (cobrado)</p>
         <p class="mt-1 font-display text-2xl font-extrabold text-emerald-600">{{ fmtNoDec(stats.totalIncome) }}</p>
       </div>
       <div class="card-panel p-4">
         <p class="text-sm text-gray-500">Gastos</p>
         <p class="mt-1 font-display text-2xl font-extrabold text-red-600">{{ fmtNoDec(stats.totalExpenses) }}</p>
-      </div>
-      <div class="card-panel p-4">
-        <p class="text-sm text-gray-500">Cobrado</p>
-        <p class="mt-1 font-display text-2xl font-extrabold text-green-700">{{ fmtNoDec(stats.collected) }}</p>
       </div>
       <div class="card-panel p-4">
         <p class="text-sm text-gray-500">Por cobrar</p>
@@ -243,6 +263,25 @@ onUnmounted(() => {
           </div>
         </div>
       </div>
+    </div>
+
+    <div v-if="listSummaries.length" class="mt-6 card-panel p-4">
+      <h2 class="mb-1 text-sm font-semibold text-gray-700">Ganancia por lista</h2>
+      <p class="mb-4 text-xs text-gray-500">Cobrado en los pedidos de la lista menos lo gastado en sus lotes.</p>
+      <div class="space-y-1 text-sm">
+        <div v-for="r in listPageItems" :key="r.id" class="rounded-lg bg-gray-50 px-3 py-2">
+          <div class="flex items-center justify-between gap-2">
+            <span class="truncate text-gray-700">{{ r.label }}</span>
+            <span :class="['shrink-0 font-medium', r.profit >= 0 ? 'text-emerald-700' : 'text-red-700']">{{ formatCurrency(r.profit) }}</span>
+          </div>
+          <div class="mt-0.5 flex flex-wrap gap-x-4 text-xs">
+            <span class="text-emerald-600">+{{ formatCurrency(r.collected) }} cobrado</span>
+            <span class="text-red-600">-{{ formatCurrency(r.cost) }} gastado</span>
+            <span v-if="r.receivable" class="text-amber-700">{{ formatCurrency(r.receivable) }} por cobrar</span>
+          </div>
+        </div>
+      </div>
+      <Pagination v-model:page="listPage" :total-pages="listTotalPages" />
     </div>
 
     <div v-if="topClients.length" class="mt-6 card-panel p-4">

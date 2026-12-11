@@ -2,7 +2,7 @@
 import { ref } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { Calculator, ClipboardList, CreditCard, Factory, Handshake, LayoutDashboard, Link, Package, Truck, Users } from 'lucide-vue-next'
+import { Calculator, ClipboardList, Factory, Handshake, LayoutDashboard, Link, Package, Settings, Truck, Users } from 'lucide-vue-next'
 import logo from '../assets/logo.png'
 import logoMark from '../assets/logo-mark.png'
 
@@ -19,9 +19,9 @@ const navigation = [
   { name: 'Listas de pedidos', path: '/order-lists', icon: ClipboardList },
   { name: 'Lotes', path: '/batches', icon: Factory },
   { name: 'Grupos de entrega', path: '/delivery-groups', icon: Truck },
-  { name: 'Pagos', path: '/payments', icon: CreditCard },
   { name: 'Socios', path: '/members', icon: Handshake },
   { name: 'Invitaciones', path: '/invitations', icon: Link },
+  { name: 'Configuración', path: '/settings', icon: Settings },
 ]
 
 const bottomNav = [

@@ -41,7 +41,10 @@ const unlinkedBatches = computed(() => batches.value.filter(b => linkStatus(b) !
 const filter = ref('all')
 const visibleBatches = computed(() => filter.value === 'unlinked' ? unlinkedBatches.value : batches.value)
 const sortedOrderLists = computed(() =>
-  [...orderLists.value].sort((a, b) => (b.date || '').localeCompare(a.date || ''))
+  [...orderLists.value]
+    // Las eliminadas no se ofrecen, salvo la que ya tiene el lote que se está editando
+    .filter(l => !l.deleted || l.id === form.value.orderListId)
+    .sort((a, b) => (b.date || '').localeCompare(a.date || ''))
 )
 
 const totalCost = computed(() => form.value.spends.reduce((sum, s) => sum + (Number(s.amount) || 0), 0))
@@ -208,6 +211,7 @@ const { page, totalPages, items: pageItems } = usePagination(visibleBatches, { r
               >
                 <Link2 class="h-3 w-3" />
                 Lista {{ getOrderListDate(batch.orderListId) }}
+                <span v-if="orderListMap[batch.orderListId]?.deleted" class="text-red-600">(eliminada)</span>
               </router-link>
               <button
                 v-else

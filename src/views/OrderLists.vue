@@ -1,13 +1,11 @@
 <script setup>
-import { Archive, ArchiveRestore, Factory, Pencil, Trash2 } from 'lucide-vue-next'
+import { Archive, ArchiveRestore, Factory, Pencil, RotateCcw, Trash2 } from 'lucide-vue-next'
 import Pagination from '../components/Pagination.vue'
 import { usePagination } from '../composables/usePagination'
 import { ref, computed, onMounted, onUnmounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
-import { subscribeToCollection, createDocument, updateDocument, deleteDocument, getDocRef, timestampToDate } from '../utils/helpers'
-import { writeBatch } from 'firebase/firestore'
-import { db } from '../firebase/index'
+import { subscribeToCollection, createDocument, updateDocument, timestampToDate } from '../utils/helpers'
 import PageHeader from '../components/PageHeader.vue'
 import Modal from '../components/Modal.vue'
 import EmptyState from '../components/EmptyState.vue'
@@ -15,7 +13,10 @@ import DeleteConfirm from '../components/DeleteConfirm.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
-const lists = ref([])
+// Borrado lógico: las listas eliminadas tienen deleted: true y se pueden restaurar
+const allLists = ref([])
+const lists = computed(() => allLists.value.filter(l => !l.deleted))
+const deletedLists = computed(() => allLists.value.filter(l => l.deleted))
 const orders = ref([])
 const batches = ref([])
 const batchesLoaded = ref(false)
@@ -28,7 +29,7 @@ const loading = ref(true)
 
 const form = ref({ date: new Date().toISOString().split('T')[0], notes: '', goal: '', produced: '' })
 
-// Listas sin lote: sus pedidos no cuentan como ingreso en el Dashboard.
+// Listas sin lote: todavía no tienen gastos registrados en el Dashboard.
 const listsWithBatch = computed(() => new Set(batches.value.map(b => b.orderListId).filter(Boolean)))
 function hasBatch(listId) {
   return !batchesLoaded.value || listsWithBatch.value.has(listId)
@@ -39,12 +40,14 @@ const listsWithPending = computed(() => lists.value.filter(l => listHasPending(l
 const filteredLists = computed(() => {
   if (filter.value === 'nobatch') return listsWithoutBatch.value
   if (filter.value === 'pending') return listsWithPending.value
+  if (filter.value === 'deleted') return deletedLists.value
   return lists.value
 })
 const filterOptions = computed(() => [
   { key: 'all', label: 'Todas', count: lists.value.length },
   { key: 'pending', label: 'Pendientes de pago', count: listsWithPending.value.length },
   { key: 'nobatch', label: 'Sin lote', count: listsWithoutBatch.value.length },
+  { key: 'deleted', label: 'Eliminadas', count: deletedLists.value.length },
 ].filter(opt => opt.key === 'all' || opt.count > 0 || filter.value === opt.key))
 
 // Paginación (regla del proyecto: 5 registros por página)
@@ -54,7 +57,7 @@ let unsubLists, unsubOrders, unsubBatches
 
 onMounted(() => {
   unsubLists = subscribeToCollection(auth.companyId, 'orderLists', (items) => {
-    lists.value = items
+    allLists.value = items
     loading.value = false
   })
   unsubOrders = subscribeToCollection(auth.companyId, 'orders', (items) => {
@@ -138,33 +141,26 @@ function confirmDelete(id) {
 }
 
 const deleting = ref(false)
-const deletingOrders = computed(() => orders.value.filter(o => o.orderListId === deletingId.value))
 const deleteMessage = computed(() => {
-  const n = deletingOrders.value.length
-  if (!n) return 'Esta lista no tiene pedidos. Esta acción no se puede deshacer.'
-  const pending = pendingCount(deletingId.value)
-  let msg = `Se borrarán también ${n} pedido${n !== 1 ? 's' : ''} de esta lista, con sus pagos registrados.`
-  if (pending) msg += ` ${pending} todavía ${pending !== 1 ? 'tienen' : 'tiene'} pago pendiente.`
-  return msg + ' Esta acción no se puede deshacer.'
+  const n = orders.value.filter(o => o.orderListId === deletingId.value).length
+  const what = n ? `La lista y sus ${n} pedido${n !== 1 ? 's' : ''}` : 'La lista'
+  return `${what} dejarán de verse en la app y en el Dashboard. No se borra nada: puedes restaurarla desde el filtro "Eliminadas".`
 })
 
 async function remove() {
   deleting.value = true
   try {
-    // Borra los pedidos de la lista para que no queden huérfanos
-    // (si no, siguen contando en el estado de pago de los grupos de entrega).
-    const refs = deletingOrders.value.map(o => getDocRef(auth.companyId, 'orders', o.id))
-    for (let i = 0; i < refs.length; i += 450) {
-      const batch = writeBatch(db)
-      refs.slice(i, i + 450).forEach(ref => batch.delete(ref))
-      await batch.commit()
-    }
-    await deleteDocument(auth.companyId, 'orderLists', deletingId.value)
+    // Borrado lógico: la lista y sus pedidos se conservan y se pueden restaurar
+    await updateDocument(auth.companyId, 'orderLists', deletingId.value, { deleted: true, deletedAt: new Date().toISOString() })
     showDelete.value = false
     deletingId.value = null
   } finally {
     deleting.value = false
   }
+}
+
+async function restore(list) {
+  await updateDocument(auth.companyId, 'orderLists', list.id, { deleted: false, deletedAt: null })
 }
 
 async function toggleArchive(list) {
@@ -188,7 +184,7 @@ async function toggleArchive(list) {
     </div>
 
     <EmptyState
-      v-else-if="!lists.length"
+      v-else-if="!allLists.length"
       icon="clipboard"
       title="Todavía no hay listas"
       description="Crea una lista por fecha de entrega y agrega ahí los pedidos de cada cliente."
@@ -209,8 +205,11 @@ async function toggleArchive(list) {
         >
           {{ opt.label }} ({{ opt.count }})
         </button>
+        <p v-if="filter === 'deleted'" class="w-full text-sm text-gray-500">
+          Estas listas no se ven en el resto de la app ni cuentan en el Dashboard. Restaura una para que vuelva con todos sus pedidos.
+        </p>
         <p v-if="filter === 'nobatch'" class="w-full text-sm text-gray-500">
-          Los pedidos de estas listas no cuentan como ingreso en el Dashboard hasta que tengan un lote.
+          Estas listas todavía no tienen gastos registrados: su ganancia en el Dashboard no descuenta costos hasta que tengan un lote.
         </p>
       </div>
       <div
@@ -218,7 +217,7 @@ async function toggleArchive(list) {
         :key="list.id"
         :class="[
           'flex flex-col gap-3 card-row p-4 sm:flex-row sm:items-center sm:justify-between',
-          list.archived ? 'opacity-60' : ''
+          list.archived || list.deleted ? 'opacity-60' : ''
         ]"
       >
         <div class="min-w-0 flex-1">
@@ -229,6 +228,12 @@ async function toggleArchive(list) {
               class="inline-block shrink-0 rounded-full bg-gray-200 px-2 py-0.5 text-xs font-medium text-gray-600"
             >
               Archivada
+            </span>
+            <span
+              v-if="list.deleted"
+              class="inline-block shrink-0 rounded-full bg-red-100 px-2 py-0.5 text-xs font-medium text-red-700"
+            >
+              Eliminada
             </span>
             <router-link
               v-if="!hasBatch(list.id)"
@@ -276,6 +281,11 @@ async function toggleArchive(list) {
           <button @click="router.push(`/order-lists/${list.id}`)" class="flex-1 rounded-lg bg-emerald-50 px-3 py-1.5 text-sm font-medium whitespace-nowrap text-emerald-700 hover:bg-emerald-100 sm:flex-none">
             Ver pedidos
           </button>
+          <button v-if="list.deleted" @click="restore(list)"
+            class="inline-flex shrink-0 items-center gap-1 rounded-lg border border-gray-300 px-3 py-1.5 text-sm font-medium text-gray-700 hover:bg-gray-50">
+            <RotateCcw class="h-4 w-4" /> Restaurar
+          </button>
+          <template v-else>
           <button @click="openEdit(list)" class="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-gray-100 hover:text-gray-600" aria-label="Editar">
             <Pencil class="h-4 w-4" />
           </button>
@@ -290,6 +300,7 @@ async function toggleArchive(list) {
           <button @click="confirmDelete(list.id)" class="shrink-0 rounded-lg p-2 text-gray-400 hover:bg-red-50 hover:text-red-600" aria-label="Eliminar">
             <Trash2 class="h-4 w-4" />
           </button>
+          </template>
         </div>
       </div>
 

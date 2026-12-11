@@ -10,9 +10,10 @@ const auth = useAuthStore()
 const products = ref([])
 const orders = ref([])
 const batches = ref([])
+const orderLists = ref([])
 const loading = ref(true)
 
-let unsubProducts, unsubOrders, unsubBatches
+let unsubProducts, unsubOrders, unsubBatches, unsubOrderLists
 
 onMounted(() => {
   unsubProducts = subscribeToCollection(auth.companyId, 'products', (items) => {
@@ -25,18 +26,28 @@ onMounted(() => {
   unsubBatches = subscribeToCollection(auth.companyId, 'batches', (items) => {
     batches.value = items
   })
+  unsubOrderLists = subscribeToCollection(auth.companyId, 'orderLists', (items) => {
+    orderLists.value = items
+  })
 })
 
 onUnmounted(() => {
   unsubProducts?.()
   unsubOrders?.()
   unsubBatches?.()
+  unsubOrderLists?.()
 })
 
 const productOptions = computed(() => products.value.map(p => ({ id: p.id, label: p.name })))
 
-const totalBatchCost = computed(() => batches.value.reduce((sum, b) => sum + (b.totalCost || 0), 0))
-const totalUnitsSold = computed(() => orders.value.reduce((sum, o) => sum + (o.quantity || 0), 0))
+// Solo listas vigentes: las eliminadas o borradas no cuentan en el costo promedio
+const activeListIds = computed(() => new Set(orderLists.value.filter(l => !l.deleted).map(l => l.id)))
+const totalBatchCost = computed(() => batches.value
+  .filter(b => !b.orderListId || activeListIds.value.has(b.orderListId))
+  .reduce((sum, b) => sum + (b.totalCost || 0), 0))
+const totalUnitsSold = computed(() => orders.value
+  .filter(o => activeListIds.value.has(o.orderListId))
+  .reduce((sum, o) => sum + (o.quantity || 0), 0))
 
 const avgCostPerUnit = computed(() => {
   if (!totalUnitsSold.value) return null

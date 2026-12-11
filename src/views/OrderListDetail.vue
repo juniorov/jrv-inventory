@@ -57,6 +57,11 @@ watch(() => form.value.productId, (id) => {
 const grandTotal = computed(() => orders.value.reduce((s, o) => s + (o.total || 0), 0))
 const grandPaid = computed(() => orders.value.reduce((s, o) => s + paidAmount(o), 0))
 const totalUnitsSold = computed(() => orders.value.reduce((s, o) => s + (o.quantity || 0), 0))
+async function restoreList() {
+  await updateDocument(auth.companyId, 'orderLists', orderList.value.id, { deleted: false, deletedAt: null })
+  orderList.value = { ...orderList.value, deleted: false, deletedAt: null }
+}
+
 const remainingToGoal = computed(() => orderList.value?.goal ? orderList.value.goal - totalUnitsSold.value : null)
 
 const productsSummary = computed(() => {
@@ -150,6 +155,7 @@ let unsubOrders, unsubClients, unsubProducts
 onMounted(async () => {
   const snap = await getDoc(doc(db, `companies/${auth.companyId}/orderLists`, listId))
   if (snap.exists()) orderList.value = { id: snap.id, ...snap.data() }
+
 
   unsubClients = subscribeToCollection(auth.companyId, 'clients', (items) => {
     clients.value = items.sort((a, b) => a.name.localeCompare(b.name))
@@ -339,6 +345,11 @@ const { page, totalPages, items: pageItems } = usePagination(filteredOrders, { r
 
 <template>
   <div>
+    <div v-if="orderList?.deleted" class="mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">
+      <span>Esta lista está eliminada: no se ve en Listas de pedidos ni cuenta en el Dashboard.</span>
+      <button @click="restoreList" class="rounded-lg border border-red-200 bg-white px-3 py-1.5 font-medium text-red-700 hover:bg-red-100">Restaurar lista</button>
+    </div>
+
     <div class="mb-6">
       <button @click="router.push('/order-lists')" class="mb-3 flex items-center gap-1 text-sm text-gray-500 hover:text-gray-700">
         <ArrowLeft class="h-4 w-4" />

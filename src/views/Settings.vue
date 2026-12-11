@@ -5,6 +5,7 @@ import { useAuthStore } from '../stores/auth'
 import { doc, updateDoc } from 'firebase/firestore'
 import { db } from '../firebase/index'
 import OrphanOrders from '../components/OrphanOrders.vue'
+import BackupPanel from '../components/BackupPanel.vue'
 
 const auth = useAuthStore()
 const router = useRouter()
@@ -66,6 +67,8 @@ async function save() {
           </button>
         </div>
       </div>
+
+      <BackupPanel />
 
       <OrphanOrders />
     </div>

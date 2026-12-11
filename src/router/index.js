@@ -34,7 +34,6 @@ const routes = [
       { path: 'batches', name: 'Batches', component: () => import('../views/Batches.vue') },
       { path: 'delivery-groups', name: 'DeliveryGroups', component: () => import('../views/DeliveryGroups.vue') },
       { path: 'delivery-groups/:id', name: 'DeliveryGroupDetail', component: () => import('../views/DeliveryGroupDetail.vue') },
-      { path: 'payments', name: 'Payments', component: () => import('../views/Payments.vue') },
       { path: 'members', name: 'Members', component: () => import('../views/Members.vue') },
       { path: 'invitations', name: 'Invitations', component: () => import('../views/Invitations.vue') },
       { path: 'settings', name: 'Settings', component: () => import('../views/Settings.vue') },

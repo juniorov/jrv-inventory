@@ -36,7 +36,7 @@ function rebuildVisibleGroups() {
   visibleGroups.value = sortedGroups.value.filter(g => {
     if (!g.orderListId) return true
     const list = orderLists.value.find(l => l.id === g.orderListId)
-    return !list?.archived
+    return !list?.archived && !list?.deleted
   })
 }
 
@@ -55,7 +55,7 @@ function currentWeekMonday() {
 const activeOrderListOptions = computed(() => {
   const monday = currentWeekMonday()
   return orderLists.value
-    .filter(l => !l.archived && l.date && l.date >= monday)
+    .filter(l => !l.archived && !l.deleted && l.date && l.date >= monday)
     .sort((a, b) => a.date.localeCompare(b.date))
     .map(l => ({ id: l.id, label: l.notes ? `${l.date} · ${l.notes}` : l.date }))
 })

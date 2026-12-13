@@ -32,7 +32,7 @@ async function download() {
   exportError.value = ''
   try {
     const backup = await exportCompany(auth.companyId)
-    downloadJson(backup, `respaldo-antojitos-${backup.exportedAt.slice(0, 10)}.json`)
+    downloadJson(backup, `respaldo-inventario-${backup.exportedAt.slice(0, 10)}.json`)
     localStorage.setItem(lastKey, backup.exportedAt)
     lastBackupAt.value = backup.exportedAt
   } catch (e) {

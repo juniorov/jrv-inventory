@@ -11,8 +11,8 @@ export default defineConfig({
       registerType: 'autoUpdate',
       includeAssets: ['favicon.png', 'apple-touch-icon.png', 'icon-192.png', 'icon-512.png', 'robots.txt'],
       manifest: {
-        name: 'Antojitos Caseros',
-        short_name: 'Antojitos Caseros',
+        name: 'Control Inventario',
+        short_name: 'Control Inventario',
         description: 'Control de inventario para pedidos de comidas familiares',
         theme_color: '#000000',
         background_color: '#ffffff',
